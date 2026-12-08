@@ -32,7 +32,10 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,wasm}'],
         // The experimental local LLM runtime (web-llm, about 6 MB per chunk) is left out of the precache:
         // it is fetched only when the user turns that feature on, which needs the network for its model anyway.
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        manifestTransforms: [
+          async (entries) => ({ manifest: entries.filter((e) => e.size <= 3 * 1024 * 1024), warnings: [] }),
+        ],
         navigateFallback: 'index.html',
         runtimeCaching: [
           {
