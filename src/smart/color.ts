@@ -199,3 +199,45 @@ export function autoEnhance(px: Pixels): ImageAdjustments {
     sharpen: 0.15,
   };
 }
+
+/* ---------- Palette helpers ---------- */
+
+export interface GradientSuggestion {
+  from: string;
+  to: string;
+  /** Degrees, 0 = left to right (same convention as Fill.linear). */
+  angle: number;
+}
+
+function saturationOf([r, g, b]: RGB): number {
+  const mx = Math.max(r, g, b);
+  return mx ? (mx - Math.min(r, g, b)) / mx : 0;
+}
+
+/**
+ * Two-stop gradients from a palette: pairs that differ enough to read as a gradient (luminance contrast
+ * about 1.3..5) but stay harmonious, colorful pairs first. The lighter color starts top-left.
+ */
+export function paletteGradients(colors: string[], max = 3): GradientSuggestion[] {
+  const rgbs = colors.map((c) => parseColor(c)).filter((c): c is RGB => !!c);
+  const pairs: { g: GradientSuggestion; score: number }[] = [];
+  for (let i = 0; i < rgbs.length; i++) {
+    for (let j = i + 1; j < rgbs.length; j++) {
+      const a = rgbs[i]!;
+      const b = rgbs[j]!;
+      const ratio = contrastRatio(a, b);
+      if (ratio < 1.3 || ratio > 5) continue;
+      const harmony = -Math.abs(Math.log(ratio) - Math.log(2.2));
+      const color = (saturationOf(a) + saturationOf(b)) / 2;
+      const [light, dark] = relativeLuminance(a) >= relativeLuminance(b) ? [a, b] : [b, a];
+      pairs.push({
+        g: { from: rgbToHex(light), to: rgbToHex(dark), angle: 135 },
+        score: harmony + 0.8 * color,
+      });
+    }
+  }
+  return pairs
+    .sort((x, y) => y.score - x.score)
+    .slice(0, max)
+    .map((p) => p.g);
+}

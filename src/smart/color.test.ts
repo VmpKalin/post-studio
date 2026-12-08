@@ -4,6 +4,7 @@ import {
   contrastRatio,
   extractPalette,
   hexToRgb,
+  paletteGradients,
   parseColor,
   readableOn,
   rgbToHex,
@@ -76,5 +77,23 @@ describe('color', () => {
       ]),
     );
     expect(Math.abs(fine.brightness)).toBeLessThan(0.05);
+  });
+
+  it('builds harmonious two-stop gradients from a palette', () => {
+    const grads = paletteGradients(['#000000', '#ffffff', '#1e3a8a', '#3b82f6', '#f59e0b']);
+    expect(grads.length).toBeGreaterThan(0);
+    expect(grads.length).toBeLessThanOrEqual(3);
+    for (const g of grads) {
+      const ratio = contrastRatio(hexToRgb(g.from)!, hexToRgb(g.to)!);
+      expect(ratio).toBeGreaterThanOrEqual(1.3);
+      expect(ratio).toBeLessThanOrEqual(5);
+      // Lighter color first.
+      expect(contrastRatio(hexToRgb(g.from)!, [0, 0, 0])).toBeGreaterThanOrEqual(
+        contrastRatio(hexToRgb(g.to)!, [0, 0, 0]),
+      );
+    }
+    // Black to white is far too harsh to be suggested.
+    expect(grads.some((g) => g.from === '#ffffff' && g.to === '#000000')).toBe(false);
+    expect(paletteGradients(['#777777'])).toEqual([]);
   });
 });
