@@ -5,10 +5,10 @@ Each phase ends with a working, deployed app. Work is split into modules with on
 ## Phase 0: Foundation (lead)
 
 - [x] Library research, ARCHITECTURE.md, PLAN.md
-- [ ] Vite + React + TS strict, ESLint, Prettier, Vitest, Playwright
-- [ ] Core types, document helpers, PatchCommand history, Zustand store
-- [ ] Plugin registry, i18n, theme tokens, app shell layout (tools / canvas / properties / top bar)
-- [ ] Minimal renderer contract so all modules can work in parallel
+- [x] Vite + React + TS strict, ESLint, Prettier, Vitest, Playwright
+- [x] Core types, document helpers, PatchCommand history, Zustand store
+- [x] Plugin registry, i18n, theme tokens, app shell layout (tools / canvas / properties / top bar)
+- [x] Minimal renderer contract so all modules can work in parallel
 
 ## Phase 1: Editor core (MVP)
 
@@ -22,7 +22,11 @@ Parallel modules:
 | Persistence + assets + export | agent D | Asset ingest (picker, drop, paste, multi), proxy decode worker, IndexedDB projects, autosave, project list, duplicate/delete, `.poststudio` import/export, history persistence, export pipeline (PNG/JPEG/WebP, size preview, clipboard, zip), PWA. |
 | Quality                       | lead    | Unit tests (history, serialization, export sizing), Playwright E2E, CI, GitHub Pages deploy.                                                                                                                                                        |
 
+Status: done. Deploy workflow is ready; the GitHub repository is not created yet.
+
 ## Phase 2: Collage engine
+
+Status: generators, scoring, panel, carousel and panorama done; layout golden in E2E. Remaining: face detection model for smart crop (MediaPipe, lazy), golden tests per generator.
 
 - Layout generators: grid, justified rows, hero + thumbs, BSP mosaic, masonry, scattered polaroid, filmstrip / before-after.
 - Scoring (crop loss, aspect match, balance, saliency containment), top 6 distinct variants.
@@ -32,6 +36,8 @@ Parallel modules:
 - Golden tests for layouts.
 
 ## Phase 3: Smart features (in-browser ML)
+
+Status: detectors (email, phone, secrets, IBAN, card numbers, tokens, IP, names), palette, WCAG contrast and auto-enhance cores are written and unit tested; UI, OCR, faces, background removal, calm region and upscale are not started.
 
 - Auto-redact assistant (OCR + regex detectors + faces), accept/reject suggestions.
 - Background removal, auto-enhance, palette + WCAG contrast, calm-region title placement, optional 2x upscale.

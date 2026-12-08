@@ -23,7 +23,14 @@ Phase 1 (editor core):
 - Export PNG, JPEG, WebP with quality and live file size, copy to clipboard, all artboards as zip.
 - Projects in IndexedDB with autosave, thumbnails, duplicate, delete, and `.poststudio` file import / export.
 
-Phase 2 (collage engine): see [CHANGELOG.md](CHANGELOG.md) and [docs/PLAN.md](docs/PLAN.md).
+Phase 2 (collage engine, in progress):
+
+- Seven layout generators (grid, masonry, justified rows, mosaic, hero, film strip, scattered polaroids) for 2 to 20 photos.
+- Layouts are scored for crop loss, aspect fit, balance, saliency, coverage and overlap; the panel shows the 6 best distinct variants.
+- Smart crop around the detected focus area, hero suggestion, lock a photo in place, swap photos by drag, gap / padding / radius / background.
+- Carousel mode (cover, photo slides, call-to-action slide) and panorama carousel (one wide image split across slides).
+
+Status and next steps per phase: [CHANGELOG.md](CHANGELOG.md) and [docs/PLAN.md](docs/PLAN.md).
 
 ## Run locally
 
@@ -53,6 +60,8 @@ First Playwright run needs a browser:
 ```bash
 npx playwright install chromium
 ```
+
+Golden images live in `tests/e2e/__screenshots__/<platform>/`, because font rendering differs between macOS and Linux. The CI run writes missing Linux goldens and uploads them as the `linux-goldens` artifact; commit that folder once to make CI compare against it.
 
 ## Deploy
 

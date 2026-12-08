@@ -10,23 +10,7 @@ type Dict = { [k: string]: string | Dict };
 
 const loaders = import.meta.glob<{ default: Dict }>(['./locales/*.json', '!./locales/uk.json']);
 
-/**
- * During parallel development modules keep their Ukrainian strings in ./parts/<module>.json.
- * They are deep-merged into the base dictionary here and folded into uk.json at integration time.
- */
-const parts = import.meta.glob<{ default: Dict }>('./parts/*.json', { eager: true });
-
-function deepMerge(a: Dict, b: Dict): Dict {
-  const out: Dict = { ...a };
-  for (const [k, v] of Object.entries(b)) {
-    const cur = out[k];
-    out[k] = typeof v === 'object' && typeof cur === 'object' ? deepMerge(cur, v) : v;
-  }
-  return out;
-}
-
-const ukMerged = Object.values(parts).reduce<Dict>((acc, m) => deepMerge(acc, m.default), uk as Dict);
-const dicts: Record<string, Dict> = { uk: ukMerged };
+const dicts: Record<string, Dict> = { uk: uk as Dict };
 let lang = 'uk';
 const listeners = new Set<() => void>();
 

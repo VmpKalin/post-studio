@@ -29,7 +29,15 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      # Missing Linux goldens are written on the first run; commit them from the artifact below.
+      - run: npm run e2e -- --update-snapshots=missing
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: linux-goldens
+          path: tests/e2e/__screenshots__/linux
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
