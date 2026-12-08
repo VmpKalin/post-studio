@@ -78,7 +78,7 @@ export function ArtboardPanel() {
           value={ab.background}
           allowImage
           allowNone
-          assets={Object.values(assets)}
+          assets={Object.values(assets).filter((a) => a.mime.startsWith('image/'))}
           onChange={(f) => setBackground(ab.id, f, t('ui.cmd.background'))}
         />
       </Section>

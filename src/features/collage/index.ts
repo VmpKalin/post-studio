@@ -1,3 +1,4 @@
+import { imageAssets } from '@/core/doc';
 import { lazy } from 'react';
 import { LayoutGrid } from 'lucide-react';
 import type { SmartFeature } from '@/plugins/registry';
@@ -8,6 +9,6 @@ export const collageFeature: SmartFeature = {
   labelKey: 'collage.title',
   icon: LayoutGrid,
   placement: 'artboard',
-  isAvailable: (ctx) => Object.keys(ctx.get().doc.assets).length >= 2,
+  isAvailable: (ctx) => imageAssets(ctx.get().doc).length >= 2,
   Panel: lazy(() => import('./CollagePanel')),
 };

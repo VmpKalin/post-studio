@@ -5,6 +5,7 @@ import { DEFAULT_FORMAT_ID, getFormat } from './formats';
 import {
   NO_ADJUSTMENTS,
   type Artboard,
+  type AssetMeta,
   type EffectLayer,
   type GroupLayer,
   type Id,
@@ -307,4 +308,9 @@ export function coverCrop(
   const h = srcRatio / boxRatio;
   const y = Math.min(1 - h, Math.max(0, focus.y - h / 2));
   return { x: 0, y, width: 1, height: h };
+}
+
+/** Image assets only (documents may also hold audio tracks for animation). */
+export function imageAssets(doc: PostDocument): AssetMeta[] {
+  return Object.values(doc.assets).filter((a) => a.mime.startsWith('image/') && a.width > 0 && a.height > 0);
 }

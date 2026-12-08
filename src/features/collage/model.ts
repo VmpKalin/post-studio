@@ -2,7 +2,14 @@
  * Collage feature state and actions (not part of the document; the result is normal layers).
  */
 import { create } from 'zustand';
-import { coverCrop, createArtboard, createImageLayer, createTextLayer, getArtboard } from '@/core/doc';
+import {
+  coverCrop,
+  createArtboard,
+  createImageLayer,
+  createTextLayer,
+  getArtboard,
+  imageAssets,
+} from '@/core/doc';
 import { addArtboard, addLayer } from '@/core/ops';
 import { activeArtboard, editor } from '@/core/store';
 import type { Fill, Id, ImageLayer, PostDocument } from '@/core/types';
@@ -63,7 +70,7 @@ export function defaultPhotoIds(doc: PostDocument, artboardId: Id): Id[] {
   const onArtboard = Object.values(doc.layers)
     .filter((l): l is ImageLayer => l.type === 'image' && l.artboardId === artboardId)
     .map((l) => l.assetId);
-  const ids = onArtboard.length >= 2 ? onArtboard : Object.keys(doc.assets);
+  const ids = onArtboard.length >= 2 ? onArtboard : imageAssets(doc).map((a) => a.id);
   return [...new Set(ids)]
     .filter((id) => !!doc.assets[id])
     .slice(0, 20)

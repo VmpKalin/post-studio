@@ -10,6 +10,7 @@ import {
   ScanFace,
 } from 'lucide-react';
 import { getProxy, onAssetsChanged } from '@/core/assets';
+import { imageAssets } from '@/core/doc';
 import { activeArtboard, useEditor } from '@/core/store';
 import type { Id } from '@/core/types';
 import type { LayoutCandidate } from '@/plugins/registry';
@@ -145,7 +146,7 @@ export default function CollagePanel() {
   const [slides, setSlides] = useState(3);
   const [title, setTitle] = useState('');
   const [cta, setCta] = useState('');
-  const allAssets = Object.keys(doc.assets);
+  const allAssets = imageAssets(doc).map((a) => a.id);
 
   useEffect(() => {
     initCollage();
