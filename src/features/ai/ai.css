@@ -1,0 +1,306 @@
+/* AI module: caption assistant, settings, send preview, title fitter, alt text. Uses app tokens only. */
+.ps-ai-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: min(560px, 80vw);
+}
+.ps-ai-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ps-ai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ps-ai-field textarea {
+  width: 100%;
+  font: inherit;
+  line-height: 1.45;
+}
+.ps-ai-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.ps-ai-row--between {
+  justify-content: space-between;
+}
+.ps-ai-grow {
+  flex: 1 1 auto;
+}
+.ps-ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.ps-ai-actions .ps-btn,
+.ps-ai-row .ps-btn,
+.ps-ai-option .ps-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ps-ai-muted {
+  margin: 0;
+  font-size: var(--fs-s);
+  color: var(--text-2);
+  line-height: 1.45;
+}
+.ps-ai-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-2);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  vertical-align: middle;
+}
+.ps-ai-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+}
+.ps-ai-group > legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  font-size: var(--fs-s);
+  font-weight: 600;
+}
+.ps-ai-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-s);
+}
+.ps-ai-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--success);
+  font-size: var(--fs-s);
+}
+
+/* Errors, busy state, hints */
+.ps-ai-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-s);
+  background: var(--danger-2);
+  color: var(--text);
+}
+.ps-ai-error > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--danger);
+}
+.ps-ai-error__body {
+  flex: 1;
+  min-width: 0;
+}
+.ps-ai-error__body p {
+  margin: 0 0 4px;
+  font-size: var(--fs-m);
+}
+.ps-ai-error__detail {
+  font-size: var(--fs-xs) !important;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.ps-ai-error__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ps-ai-busy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-m);
+  color: var(--text-2);
+}
+.ps-ai-busy > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-ai-spin {
+  animation: ps-ai-spin 0.9s linear infinite;
+}
+@keyframes ps-ai-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-ai-spin {
+    animation: none;
+  }
+}
+.ps-ai-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-s);
+  background: var(--panel-2);
+}
+.ps-ai-hint p {
+  margin: 0;
+  font-size: var(--fs-s);
+  color: var(--text-2);
+}
+.ps-ai-hint .ps-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.ps-ai-bgtask {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--strip-h) + var(--space-4));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
+  transform: translateX(-50%);
+  font-size: var(--fs-m);
+}
+
+/* Options (titles, fitted titles) */
+.ps-ai-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ps-ai-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+}
+.ps-ai-option__text {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ps-ai-option--stack {
+  flex-wrap: wrap;
+}
+.ps-ai-option--stack .ps-ai-option__text {
+  flex-basis: 100%;
+}
+.ps-ai-status,
+.ps-ai-fitbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-s);
+}
+.ps-ai-fitbadge {
+  margin-right: auto;
+}
+.is-good.ps-ai-status,
+.is-good.ps-ai-fitbadge {
+  color: var(--success);
+}
+.is-bad.ps-ai-status,
+.is-bad.ps-ai-fitbadge {
+  color: var(--warning);
+}
+
+/* Send preview */
+.ps-ai-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: min(600px, 80vw);
+}
+.ps-ai-preview__dest {
+  margin: 0;
+  font-size: var(--fs-m);
+}
+.ps-ai-preview__h {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-s);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.ps-ai-preview__images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ps-ai-preview__images li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.ps-ai-preview__images img {
+  width: 100%;
+  height: 120px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--checker);
+}
+.ps-ai-preview__text {
+  max-height: 220px;
+  margin: 0;
+  padding: var(--space-2);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--panel-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-s);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ps-ai-preview__schema summary {
+  cursor: pointer;
+  font-size: var(--fs-s);
+  color: var(--text-2);
+}
+.ps-ai-preview__note,
+.ps-ai-preview__noimg {
+  margin: 0;
+  font-size: var(--fs-s);
+  color: var(--text-2);
+}
