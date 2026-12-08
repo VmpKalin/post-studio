@@ -1,0 +1,309 @@
+/* Auto-redact assistant: canvas overlay (ps-ar-ov) and panel (ps-ar). */
+
+/* ---------- Canvas overlay ---------- */
+.ps-ar-ov__scan {
+  fill: var(--accent);
+  fill-opacity: 0.06;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  animation: ps-ar-dash 0.9s linear infinite;
+}
+.ps-ar-ov__scan-label {
+  fill: var(--accent);
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+@keyframes ps-ar-dash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-ar-ov__scan {
+    animation: none;
+  }
+}
+
+.ps-ar-ov__box > rect:first-child,
+.ps-ar-ov__box > ellipse {
+  fill: var(--warning);
+  fill-opacity: 0.12;
+  stroke: var(--warning);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.ps-ar-ov__tag {
+  fill: var(--warning);
+}
+.ps-ar-ov__tag-text {
+  fill: #ffffff;
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+
+.ps-ar-ov__box.is-accepted > rect:first-child,
+.ps-ar-ov__box.is-accepted > ellipse {
+  fill: var(--danger);
+  fill-opacity: 0.3;
+  stroke: var(--danger);
+  stroke-dasharray: none;
+}
+.ps-ar-ov__box.is-accepted .ps-ar-ov__tag {
+  fill: var(--danger);
+}
+
+.ps-ar-ov__box.is-rejected {
+  opacity: 0.45;
+}
+.ps-ar-ov__box.is-rejected > rect:first-child,
+.ps-ar-ov__box.is-rejected > ellipse {
+  fill: none;
+  stroke: var(--text-3);
+}
+.ps-ar-ov__box.is-rejected .ps-ar-ov__tag {
+  fill: var(--text-3);
+}
+
+.ps-ar-ov__box.is-hover {
+  opacity: 1;
+}
+.ps-ar-ov__box.is-hover > rect:first-child,
+.ps-ar-ov__box.is-hover > ellipse {
+  stroke-width: 2.5;
+  fill-opacity: 0.4;
+}
+
+/* ---------- Panel ---------- */
+.ps-ar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.ps-ar__intro {
+  margin: 0;
+  font-size: var(--fs-s);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.ps-ar__privacy {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  color: var(--text-3);
+}
+.ps-ar__privacy svg {
+  flex: none;
+  margin-top: 1px;
+}
+.ps-ar__toggles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ps-ar__start {
+  width: 100%;
+}
+.ps-ar__start .ps-kbd {
+  margin-left: auto;
+  color: inherit;
+  background: transparent;
+  border-color: currentColor;
+  opacity: 0.75;
+}
+
+.ps-ar__status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  font-size: var(--fs-s);
+}
+.ps-ar__status-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ps-ar__status-row > span {
+  flex: 1;
+  min-width: 0;
+}
+.ps-ar__status.is-error {
+  background: var(--danger-2);
+  border-color: transparent;
+  color: var(--danger);
+}
+.ps-ar__status.is-done {
+  color: var(--text);
+}
+.ps-ar__spin {
+  animation: ps-ar-spin 0.9s linear infinite;
+}
+@keyframes ps-ar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-ar__spin {
+    animation: none;
+  }
+}
+.ps-ar__bar {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+.ps-ar__bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 200ms ease;
+}
+.ps-ar__bar.is-indeterminate > span {
+  width: 35%;
+  animation: ps-ar-slide 1.2s ease-in-out infinite;
+}
+@keyframes ps-ar-slide {
+  from {
+    left: -35%;
+  }
+  to {
+    left: 100%;
+  }
+}
+.ps-ar__note {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.ps-ar__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ps-ar__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.ps-ar__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px 4px 4px var(--space-2);
+  border-radius: var(--radius-s);
+  border: 1px solid transparent;
+  transition:
+    background var(--transition),
+    border-color var(--transition);
+}
+.ps-ar__item:hover,
+.ps-ar__item.is-hover {
+  background: var(--panel-2);
+  border-color: var(--border);
+}
+.ps-ar__item-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ps-ar__kind {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+}
+.ps-ar__item.is-accepted .ps-ar__kind {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+.ps-ar__item.is-rejected .ps-ar__kind {
+  color: var(--text-3);
+  background: var(--panel-2);
+}
+.ps-ar__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.ps-ar__item.is-rejected .ps-ar__text {
+  text-decoration: line-through;
+  color: var(--text-3);
+}
+.ps-ar__mini {
+  width: 24px;
+  height: 24px;
+}
+.ps-ar__mini[aria-pressed='true'].is-accept {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.ps-ar__mini[aria-pressed='true'].is-reject {
+  background: var(--panel-2);
+  border-color: var(--border-strong);
+  color: var(--text-2);
+}
+
+.ps-ar__row {
+  display: flex;
+  gap: var(--space-2);
+}
+.ps-ar__row > .ps-btn {
+  flex: 1;
+}
+.ps-ar__hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+/* Collage: face detection button */
+.ps-ar-collage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+.ps-ar-collage .ps-btn {
+  height: 28px;
+  font-size: var(--fs-s);
+}
+.ps-ar-collage span {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}

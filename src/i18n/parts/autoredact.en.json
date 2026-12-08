@@ -1,0 +1,92 @@
+{
+  "autoredact": {
+    "title": "Hide sensitive data",
+    "menu": "Find sensitive data",
+    "tool": "Redaction assistant",
+    "intro": "Finds emails, phone numbers, API keys, card numbers, IBANs, tokens in links, IP addresses, names and faces. You decide what to hide.",
+    "privacy": "Everything happens on this device: images are never uploaded.",
+    "optText": "Text (emails, keys, phones)",
+    "optNames": "People's names",
+    "optFaces": "Faces",
+    "start": "Find sensitive data",
+    "targetLayer": "Layer: {name}",
+    "targetArtboard": "Checking the whole artboard",
+    "scanning": "Looking for sensitive data",
+    "phase": {
+      "consent": "Waiting for permission to download the model",
+      "loading": "Loading model",
+      "reading": "Reading text",
+      "faces": "Looking for faces",
+      "done": {
+        "one": "Done: found {count}",
+        "other": "Done: found {count}"
+      },
+      "doneNone": "Done: nothing sensitive found"
+    },
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "close": "Close",
+    "textStyle": "Hide text with",
+    "faceStyle": "Hide faces with",
+    "styles": {
+      "redact": "Box",
+      "blur": "Blur",
+      "pixelate": "Pixelate"
+    },
+    "styleHint": "A solid box is the safest choice for text: blur and pixelation can sometimes be reversed.",
+    "listLabel": "Findings",
+    "faceItem": "Face in the photo",
+    "accept": "Hide",
+    "reject": "Keep",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject all",
+    "apply": {
+      "one": "Hide {count} area",
+      "other": "Hide {count} areas"
+    },
+    "applyNone": "Mark what to hide",
+    "reviewHint": "Click a box on the canvas or a row in the list to accept or reject it. Enter hides the marked areas, Esc closes.",
+    "noneHint": "You can still hide an area by hand with the Redact tool (K).",
+    "cmdApply": "Hide sensitive data",
+    "applied": {
+      "one": "Hid {count} area",
+      "other": "Hid {count} areas"
+    },
+    "layerName": "{effect}: {kind}",
+    "kinds": {
+      "email": "Email",
+      "phone": "Phone",
+      "secret": "Key",
+      "iban": "IBAN",
+      "card": "Card",
+      "url-token": "URL token",
+      "ip": "IP address",
+      "name": "Name",
+      "face": "Face"
+    },
+    "models": {
+      "ocr": "text recognition (Ukrainian and English)",
+      "ocrPurpose": "Needed to read text in the image and find emails, phone numbers, keys and other sensitive data.",
+      "faces": "face detection",
+      "facesPurpose": "Needed to find faces: for hiding them and for framing photos in collages."
+    },
+    "errors": {
+      "declined": "The model download was not allowed, so nothing was checked.",
+      "network": "Could not download the model. Check the connection and try again.",
+      "unsupported": "This browser lacks a feature this needs. Try a recent Chrome, Edge, Firefox or Safari.",
+      "generic": "Could not analyze the image. Please try again.",
+      "nothingOn": "Turn on text or face search.",
+      "noImages": "There are no photos on the artboard to look for faces in."
+    },
+    "notes": {
+      "facesFailed": "Faces could not be checked; showing text findings only.",
+      "textSkipped": "Text was not checked: the model was not downloaded.",
+      "facesSkipped": "Faces were not checked: the model was not downloaded."
+    },
+    "collage": {
+      "detectFaces": "Detect faces for better crops",
+      "detecting": "Looking for faces",
+      "facesOn": "Faces are used for cropping"
+    }
+  }
+}

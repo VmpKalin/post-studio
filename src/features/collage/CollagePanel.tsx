@@ -7,6 +7,7 @@ import {
   RefreshCw,
   GalleryHorizontal,
   RectangleHorizontal,
+  ScanFace,
 } from 'lucide-react';
 import { getProxy, onAssetsChanged } from '@/core/assets';
 import { activeArtboard, useEditor } from '@/core/store';
@@ -16,6 +17,7 @@ import { useT } from '@/i18n';
 import { cellCrop } from '@/collage/apply';
 import {
   applyVariant,
+  detectFacesForCollage,
   initCollage,
   makeCarousel,
   makePanorama,
@@ -30,6 +32,7 @@ import {
   useCollage,
 } from './model';
 import './collage.css';
+import '../autoredact/autoredact.css';
 
 function useAssetsTick(): number {
   const [tick, setTick] = useState(0);
@@ -163,6 +166,24 @@ export default function CollagePanel() {
       <div className="ps-cl-head">
         <span className="ps-label">{t('collage.photos', { count: st.assetIds.length })}</span>
         {st.analyzing && <span className="ps-cl-busy">{t('collage.analyzing')}</span>}
+      </div>
+      <div className="ps-ar-collage">
+        {st.facesUsed ? (
+          <span>
+            <ScanFace size={12} aria-hidden="true" /> {t('autoredact.collage.facesOn')}
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="ps-btn ps-btn--ghost"
+            disabled={st.analyzing}
+            onClick={() => void detectFacesForCollage()}
+            data-testid="collage-detect-faces"
+          >
+            <ScanFace size={14} aria-hidden="true" />
+            {t('autoredact.collage.detectFaces')}
+          </button>
+        )}
       </div>
       <div className="ps-cl-photos" role="list">
         {allAssets.map((id) => {

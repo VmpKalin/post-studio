@@ -33,7 +33,7 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const PHONE =
   /(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)[\s.-]?|\d{2,4}[\s.-])\d{2,4}[\s.-]?\d{2,4}(?:[\s.-]?\d{2,4})?/g;
 const IBAN = /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,4})?\b/g;
-const CARD = /\b(?:\d[ -]?){13,19}\b/g;
+const CARD = /\b\d(?:[ -]?\d){12,18}\b/g;
 const IPV4 = /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g;
 const URL = /\bhttps?:\/\/[^\s"'<>]+/gi;
 
@@ -53,9 +53,36 @@ const SECRET_PATTERNS: RegExp[] = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/g,
 ];
 
-/** key=value or key: value where the key looks like a secret. */
+/**
+ * key=value or key: value where the key looks like a secret. The key may carry a prefix or suffix
+ * as in .env files and configs (OPENAI_API_KEY, DB_PASSWORD, aws_secret_access_key, clientSecret).
+ */
 const SECRET_ASSIGN =
-  /\b(?:api[_-]?key|secret|token|password|passwd|pwd|auth|bearer|access[_-]?key|private[_-]?key|client[_-]?secret)\b\s*[:=]\s*["']?([^\s"']{6,})/gi;
+  /(?<![A-Za-z0-9])[A-Za-z0-9_.-]*?(?:api[_-]?key|apikey|secret|token|password|passwd|pwd|auth[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret|credentials?)[A-Za-z0-9_]*["']?\s*[:=]\s*["'`]?([^\s"'`,;]{6,})/gi;
+
+/** HTTP auth headers: "Authorization: Bearer <token>", "Basic <base64>". */
+const AUTH_HEADER = /\b(?:Bearer|Basic|Token)\s+([A-Za-z0-9._~+/-]{12,}=*)/g;
+
+/** Credentials inside a URL: scheme://user:password@host. */
+const URL_CREDENTIALS = /\b[a-z][a-z0-9+.-]*:\/\/[^\s:/@]+:([^\s@/]{3,})@/gi;
+
+/** Values on the right of a secret-looking key that are code, types or placeholders, not secrets. */
+export function isPlaceholderValue(v: string): boolean {
+  const s = v.replace(/[)\]}>;,.]+$/, '');
+  if (/[([{]/.test(s)) return true; // calls and literals: getToken(), {...}
+  if (/^(?:process\.env|import\.meta|this\.|self\.|window\.|env\.|os\.environ|config\.)/i.test(s))
+    return true;
+  if (/^\$\{?[A-Za-z_]/.test(s) || /^<[^>]*>?$/.test(s) || /^%[A-Za-z_]/.test(s)) return true; // ${VAR}, <token>
+  if (
+    /^(?:x+|\*+|\.+|-+|your[_-]?\w*|my[_-]?\w*|changeme|example\w*|placeholder|redacted|undefined|null|none|true|false|string|number|boolean|required|optional)$/i.test(
+      s,
+    )
+  )
+    return true;
+  // A plain identifier or member access without digits (type names, variables): password: string, token = newToken
+  if (/^[A-Za-z_$][A-Za-z_$.]*$/.test(s) && s.length < 20) return true;
+  return false;
+}
 
 const URL_TOKEN_PARAMS =
   /[?&#](?:token|access_token|id_token|key|api_key|apikey|sig|signature|auth|code|secret|session|sid|password|X-Amz-Signature|X-Amz-Credential)=([^&#\s]{6,})/i;
@@ -112,6 +139,23 @@ export function looksLikeToken(s: string): boolean {
   return entropy(t) >= 4;
 }
 
+/**
+ * Hashes that are public, not secrets: git commit ids ("commit 3f2a..."), checksums and package
+ * integrity strings ("sha512-...") that show up in terminal screenshots.
+ */
+export function isPublicHash(token: string, before: string): boolean {
+  const t = token.replace(/^["'`(]+|["'`),.;]+$/g, '');
+  if (/^sha(?:1|256|384|512)-/i.test(t)) return true;
+  if (
+    /^[a-f0-9]{7,64}$/i.test(t) &&
+    /\b(?:commit|merge|sha(?:1|256)?|hash|digest|checksum|revision|rev|tree|parent|HEAD)\b[\s:=]*$/i.test(
+      before,
+    )
+  )
+    return true;
+  return false;
+}
+
 export interface TextMatch {
   kind: FindingKind;
   start: number;
@@ -145,8 +189,18 @@ export function findInText(s: string): TextMatch[] {
   SECRET_ASSIGN.lastIndex = 0;
   for (let m = SECRET_ASSIGN.exec(s); m; m = SECRET_ASSIGN.exec(s)) {
     const val = m[1]!;
+    if (isPlaceholderValue(val)) continue;
     const start = m.index + m[0].lastIndexOf(val);
     all.push({ kind: 'secret', start, end: start + val.length, text: val, confidence: 0.9 });
+  }
+  for (const re of [AUTH_HEADER, URL_CREDENTIALS]) {
+    re.lastIndex = 0;
+    for (let m = re.exec(s); m; m = re.exec(s)) {
+      const val = m[1]!;
+      if (isPlaceholderValue(val)) continue;
+      const start = m.index + m[0].lastIndexOf(val);
+      all.push({ kind: 'secret', start, end: start + val.length, text: val, confidence: 0.92 });
+    }
   }
   all.push(...collect(EMAIL, s, 'email', 0.97));
   for (const u of collect(URL, s, 'url-token', 0.9)) {
@@ -168,8 +222,8 @@ export function findInText(s: string): TextMatch[] {
   // Generic high-entropy tokens.
   const wordRe = /[^\s"'`]+/g;
   for (let m = wordRe.exec(s); m; m = wordRe.exec(s)) {
-    if (looksLikeToken(m[0]))
-      all.push({ kind: 'secret', start: m.index, end: m.index + m[0].length, text: m[0], confidence: 0.7 });
+    if (!looksLikeToken(m[0]) || isPublicHash(m[0], s.slice(0, m.index))) continue;
+    all.push({ kind: 'secret', start: m.index, end: m.index + m[0].length, text: m[0], confidence: 0.7 });
   }
   return dedupe(all);
 }

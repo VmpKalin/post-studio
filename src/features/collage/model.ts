@@ -10,7 +10,9 @@ import type { LayoutCandidate, LayoutInput, PhotoInfo } from '@/plugins/registry
 import { suggestLayouts } from '@/collage';
 import { applyCollage, COLLAGE_ROLE, type CollageStyle } from '@/collage/apply';
 import { focusWithFaces, suggestHero } from '@/smart/analyze';
-import { analyzeAsset } from '@/smart/client';
+import { analyzeAsset, type AnalysisResult } from '@/smart/client';
+import { detectFaces, FACE_MODEL, hasFaceConsent } from '@/smart/ml/faces';
+import { ensureModelConsent } from '@/smart/ml/models';
 import { t } from '@/i18n';
 import { rng, shuffle } from '@/collage/util';
 
@@ -31,6 +33,8 @@ export interface CollageState {
   selectedVariant: number;
   focus: Record<Id, PhotoInfo['focus']>;
   analyzing: boolean;
+  /** Faces were detected (model allowed) and feed smart crop and the hero choice. */
+  facesUsed: boolean;
 }
 
 export const useCollage = create<CollageState>(() => ({
@@ -47,6 +51,7 @@ export const useCollage = create<CollageState>(() => ({
   selectedVariant: -1,
   focus: {},
   analyzing: false,
+  facesUsed: false,
 }));
 
 const set = useCollage.setState;
@@ -113,32 +118,58 @@ export function regenerate(): void {
   set({ variants, selectedVariant: -1 });
 }
 
-/** Analyze photos (focus, faces, sharpness) to improve smart crop and the hero suggestion. */
-export async function analyzePhotos(): Promise<void> {
+/** Add detected faces (normalized) to a cached analysis without mutating the cache. */
+async function withFaces(id: Id, r: AnalysisResult): Promise<AnalysisResult> {
+  const faces = await detectFaces(id).catch(() => null);
+  return faces ? { ...r, faces: faces.map(({ x, y, width, height }) => ({ x, y, width, height })) } : r;
+}
+
+/**
+ * Analyze photos (focus, faces, sharpness) to improve smart crop and the hero suggestion.
+ * Faces are used when the user already allowed the face model (or `faces` is set after consent):
+ * they become the crop focus so faces stay inside cells, and photos with faces are preferred as hero.
+ */
+export async function analyzePhotos(opts: { faces?: boolean } = {}): Promise<void> {
   const ids = get().assetIds;
   if (!ids.length) return;
   set({ analyzing: true });
+  const useFaces = (opts.faces ?? false) || hasFaceConsent();
   try {
     const { doc } = editor();
-    const results = await Promise.all(ids.map((id) => analyzeAsset(id).catch(() => null)));
+    const results = await Promise.all(
+      ids.map(async (id) => {
+        const r = await analyzeAsset(id).catch(() => null);
+        return r && useFaces ? withFaces(id, r) : r;
+      }),
+    );
     const focus: Record<Id, PhotoInfo['focus']> = { ...get().focus };
     results.forEach((r, i) => {
       if (r) focus[ids[i]!] = focusWithFaces(r);
     });
     const valid = results.map((r, i) => ({ r, id: ids[i]! })).filter((x) => !!x.r);
-    const hero = valid.length
-      ? valid[
+    const withFace = valid.filter((x) => x.r!.faces.length > 0);
+    const pool = withFace.length ? withFace : valid;
+    const hero = pool.length
+      ? pool[
           suggestHero(
-            valid.map((x) => x.r!),
-            valid.map((x) => doc.assets[x.id]!.width / doc.assets[x.id]!.height),
+            pool.map((x) => x.r!),
+            pool.map((x) => doc.assets[x.id]!.width / doc.assets[x.id]!.height),
           )
         ]!.id
       : null;
-    set({ focus, suggestedHeroAssetId: hero });
+    set({ focus, suggestedHeroAssetId: hero, facesUsed: useFaces });
   } finally {
     set({ analyzing: false });
   }
   regenerate();
+}
+
+/** "Detect faces for better crops": ask for the face model once, then re-analyze with faces. */
+export async function detectFacesForCollage(): Promise<void> {
+  if (!(await ensureModelConsent(FACE_MODEL))) return;
+  const applied = get().selectedVariant;
+  await analyzePhotos({ faces: true });
+  if (applied >= 0 && get().variants.length) applyVariant(Math.min(applied, get().variants.length - 1));
 }
 
 export function initCollage(): void {

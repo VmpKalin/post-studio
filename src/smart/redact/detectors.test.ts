@@ -76,6 +76,49 @@ describe('findInText', () => {
   });
 });
 
+describe('findInText on screenshots of code and terminals', () => {
+  const secrets = (s: string) =>
+    findInText(s)
+      .filter((m) => m.kind === 'secret')
+      .map((m) => m.text);
+
+  it('finds .env style assignments with prefixed keys', () => {
+    expect(secrets('STRIPE_SECRET_KEY=sk_live_51HxYzAbCdEfGhIjKlMnOp')).toEqual([
+      'sk_live_51HxYzAbCdEfGhIjKlMnOp',
+    ]);
+    expect(secrets('DB_PASSWORD=hunter2')).toEqual(['hunter2']);
+    expect(secrets('aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY')).toEqual([
+      'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+    ]);
+  });
+
+  it('finds bearer tokens and passwords inside URLs', () => {
+    expect(secrets('Authorization: Bearer abc123def456ghi789')).toEqual(['abc123def456ghi789']);
+    expect(secrets('DATABASE_URL=postgres://admin:S3cr3tPass@db.internal:5432/app')).toEqual(['S3cr3tPass']);
+  });
+
+  it('ignores code, types, env lookups and placeholders', () => {
+    expect(findInText('password: string;')).toEqual([]);
+    expect(findInText('const token = getToken();')).toEqual([]);
+    expect(findInText('const apiKey = process.env.API_KEY;')).toEqual([]);
+    expect(findInText('API_KEY=<your-key>')).toEqual([]);
+    expect(findInText('TOKEN=${GITHUB_TOKEN}')).toEqual([]);
+  });
+
+  it('ignores public hashes: commit ids and package integrity', () => {
+    expect(findInText('commit 3f2a9c1e5b7d8f0a2c4e6b8d0f1a3c5e7b9d1f2a')).toEqual([]);
+    expect(findInText('"integrity": "sha512-Kq5sNclPz7QV2+lfQIuu1sVSpRS6WqyV7kEDGP8D0g=="')).toEqual([]);
+    // A bare hex key without such context is still suspicious.
+    expect(secrets('key 3f2a9c1e5b7d8f0a2c4e6b8d0f1a3c5e7b9d1f2a')).toHaveLength(1);
+  });
+
+  it('does not include the trailing space in card numbers', () => {
+    expect(findInText('Card 4111 1111 1111 1111 exp 12/29').find((m) => m.kind === 'card')?.text).toBe(
+      '4111 1111 1111 1111',
+    );
+  });
+});
+
 describe('findNames', () => {
   it('finds Latin and Cyrillic first + last name pairs', () => {
     expect(findNames('Message from Olena Kovalenko').map((m) => m.text)).toEqual(['Olena Kovalenko']);
