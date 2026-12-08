@@ -1,0 +1,501 @@
+/* Import, projects and export UI (module: assets + persistence + export). Prefix: ps-io- */
+
+/* ---------- Empty state ---------- */
+.ps-io-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  pointer-events: none;
+  z-index: 2;
+}
+.ps-io-empty__card {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(460px, 100%);
+  padding: 40px var(--space-5) var(--space-5);
+  text-align: center;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-1);
+  backdrop-filter: blur(6px);
+}
+.ps-io-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--space-2);
+  border-radius: 50%;
+  background: var(--accent-2);
+  color: var(--accent);
+}
+.ps-io-empty__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.ps-io-empty__hint {
+  margin: 0 0 var(--space-3);
+  max-width: 340px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+.ps-io-empty__pick {
+  height: 40px;
+  padding: 0 var(--space-5);
+  font-weight: 600;
+}
+.ps-io-empty__formats {
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.ps-io-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: var(--fs-s);
+  cursor: pointer;
+  border-radius: var(--radius-s);
+}
+.ps-io-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Window drop overlay ---------- */
+.ps-io-drop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  padding: var(--space-4);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  pointer-events: none;
+  animation: ps-io-fade 120ms ease;
+}
+.ps-io-drop__inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 3px dashed var(--accent);
+  border-radius: var(--radius-l);
+  background: color-mix(in srgb, var(--accent-2) 70%, transparent);
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: 650;
+}
+.ps-io-drop__inner small {
+  font-size: var(--fs-m);
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+/* ---------- Progress ---------- */
+.ps-io-progress {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-4);
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-2);
+  font-size: var(--fs-s);
+  white-space: nowrap;
+}
+.ps-io-progress__bar {
+  position: relative;
+  width: 120px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+.ps-io-progress__bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 200ms ease;
+}
+
+@keyframes ps-io-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Modal shell (projects, export) ---------- */
+.ps-io-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgba(10, 12, 16, 0.45);
+  animation: ps-io-fade 120ms ease;
+}
+.ps-io-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(880px, 100%);
+  max-height: min(760px, 100%);
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+}
+.ps-io-modal--narrow {
+  width: min(720px, 100%);
+}
+.ps-io-modal__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+.ps-io-modal__title {
+  margin: 0;
+  margin-right: auto;
+  font-size: var(--fs-l);
+  font-weight: 650;
+}
+.ps-io-modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-5);
+}
+.ps-io-modal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--border);
+  background: var(--panel-2);
+}
+
+/* ---------- Projects grid ---------- */
+.ps-io-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-4);
+}
+.ps-io-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  overflow: hidden;
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+.ps-io-card:hover,
+.ps-io-card:focus-within {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-1);
+}
+.ps-io-card--current {
+  border-color: var(--accent);
+}
+.ps-io-card__thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  padding: var(--space-2);
+  border: 0;
+  background: var(--panel-2);
+  cursor: pointer;
+  color: var(--text-3);
+}
+.ps-io-card__thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 3px;
+  box-shadow: var(--shadow-1);
+}
+.ps-io-card__meta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+}
+.ps-io-card__text {
+  flex: 1;
+  min-width: 0;
+}
+.ps-io-card__name {
+  display: block;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-io-card__date {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.ps-io-card__badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-2);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  vertical-align: 1px;
+}
+.ps-io-card__rename {
+  width: 100%;
+}
+.ps-io-card__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--fs-s);
+  color: var(--text-2);
+}
+
+.ps-io-menu {
+  position: relative;
+}
+.ps-io-menu__list {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  z-index: 5;
+  min-width: 190px;
+  padding: var(--space-1);
+  margin: 0;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-2);
+}
+.ps-io-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.ps-io-menu__item:hover,
+.ps-io-menu__item:focus-visible {
+  background: var(--panel-2);
+}
+.ps-io-menu__item--danger {
+  color: var(--danger);
+}
+
+.ps-io-blank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 48px var(--space-4);
+  text-align: center;
+  color: var(--text-2);
+}
+.ps-io-blank strong {
+  color: var(--text);
+  font-size: var(--fs-l);
+}
+
+/* ---------- Export ---------- */
+.ps-io-export {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: var(--space-5);
+}
+.ps-io-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ps-io-preview__frame {
+  display: grid;
+  place-items: center;
+  width: 240px;
+  height: 240px;
+  border-radius: var(--radius-m);
+  background-color: var(--panel-2);
+  background-image:
+    linear-gradient(45deg, var(--checker) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--checker) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--checker) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--checker) 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+}
+.ps-io-preview__frame canvas {
+  max-width: 224px;
+  max-height: 224px;
+  box-shadow: var(--shadow-1);
+}
+.ps-io-preview__caption {
+  font-size: var(--fs-s);
+  color: var(--text-2);
+  text-align: center;
+}
+
+.ps-io-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.ps-io-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.ps-io-field > legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+.ps-io-seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius-s);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  align-self: flex-start;
+}
+.ps-io-seg button {
+  height: 28px;
+  min-width: 56px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.ps-io-seg button[aria-pressed='true'] {
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow-1);
+}
+.ps-io-range {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ps-io-range input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+.ps-io-range output {
+  min-width: 40px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ps-io-size {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  font-size: var(--fs-s);
+}
+.ps-io-estimate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--panel-2);
+  font-size: var(--fs-s);
+}
+.ps-io-estimate strong {
+  font-size: var(--fs-l);
+  font-variant-numeric: tabular-nums;
+}
+.ps-io-warn {
+  color: var(--warning);
+}
+.ps-io-radio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+.ps-io-radio input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .ps-io-export {
+    grid-template-columns: 1fr;
+  }
+  .ps-io-preview__frame {
+    width: 100%;
+  }
+  .ps-io-backdrop {
+    padding: 0;
+    align-items: end;
+  }
+  .ps-io-modal {
+    max-height: 92vh;
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-io-drop,
+  .ps-io-backdrop {
+    animation: none;
+  }
+}

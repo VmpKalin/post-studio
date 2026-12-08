@@ -1,0 +1,134 @@
+.ps-ui-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding: 0 var(--space-3);
+  min-width: 0;
+}
+.ps-ui-top__mark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--accent);
+  flex: none;
+}
+.ps-ui-top__brand {
+  font-weight: 700;
+  font-size: var(--fs-l);
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.ps-ui-top__name {
+  min-width: 60px;
+  width: 200px;
+  flex: 0 1 200px;
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  background: transparent;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.ps-ui-top__name:hover {
+  border-color: var(--border);
+}
+.ps-ui-top__name:focus {
+  border-color: var(--accent);
+  background: var(--panel-2);
+  outline: none;
+}
+.ps-ui-top__group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.ps-ui-top__formats {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.ps-ui-top__format {
+  min-width: 0;
+  gap: 6px;
+}
+.ps-ui-top__format-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ps-ui-top__format-size {
+  color: var(--text-3);
+  font-size: var(--fs-s);
+  font-variant-numeric: tabular-nums;
+}
+.ps-ui-top__spacer {
+  flex: 1;
+}
+.ps-ui-top__menu {
+  width: 300px;
+}
+.ps-ui-top__settings {
+  width: 270px;
+}
+.ps-ui-top__check {
+  display: inline-flex;
+  width: 14px;
+}
+.ps-ui-top__custom {
+  padding: 0 var(--space-1) var(--space-1);
+}
+.ps-ui-top__custom .ps-input {
+  width: 70px;
+  flex: 1;
+}
+.ps-ui-top__hint {
+  margin: var(--space-1) var(--space-2) 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  line-height: 1.4;
+}
+.ps-ui-top__hint--top {
+  margin: 0 var(--space-2) var(--space-2);
+}
+.ps-ui-top__toggles {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-2);
+}
+.ps-ui-top__toggles .ps-ui-toggle {
+  width: 100%;
+}
+.ps-ui-top__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+}
+
+@media (max-width: 1100px) {
+  .ps-ui-top__hide-sm,
+  .ps-ui-top__format-size {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .ps-ui-top {
+    gap: 2px;
+    padding: 0 var(--space-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ps-ui-top__mark,
+  .ps-ui-top__brand,
+  .ps-ui-top__hide-xs {
+    display: none;
+  }
+  .ps-ui-top__name {
+    flex: 1 1 80px;
+    width: auto;
+  }
+  .ps-ui-top__format-name {
+    max-width: 90px;
+  }
+}

@@ -1,0 +1,299 @@
+/* Canvas view (module: canvas + tools). */
+.ps-cv {
+  --cv-sel: var(--accent);
+  --cv-guide: #ff3ea5;
+  --cv-handle-fill: #ffffff;
+  --cv-safe: rgba(216, 58, 58, 0.55);
+  --cv-safe-bg: rgba(216, 58, 58, 0.06);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+[data-theme='dark'] .ps-cv {
+  --cv-guide: #ff5cb4;
+  --cv-safe: rgba(255, 107, 107, 0.6);
+  --cv-safe-bg: rgba(255, 107, 107, 0.08);
+}
+
+.ps-cv__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ps-cv__overlay {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ps-cv__ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------- Overlay shapes ---------- */
+.ps-cv-ov__sel {
+  fill: none;
+  stroke: var(--cv-sel);
+  stroke-width: 1.5;
+}
+.ps-cv-ov__sel--thin {
+  stroke-width: 1;
+  opacity: 0.8;
+}
+.ps-cv-ov__frame {
+  fill: none;
+  stroke: var(--cv-sel);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.ps-cv-ov__hover {
+  fill: none;
+  stroke: var(--cv-sel);
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+.ps-cv-ov__group {
+  fill: none;
+  stroke: var(--cv-sel);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.7;
+}
+.ps-cv-ov__locked {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.ps-cv-ov__handle {
+  fill: var(--cv-handle-fill);
+  stroke: var(--cv-sel);
+  stroke-width: 1.5;
+}
+.ps-cv-ov__handle--rotate {
+  fill: var(--cv-sel);
+  stroke: var(--cv-handle-fill);
+}
+.ps-cv-ov__stem {
+  stroke: var(--cv-sel);
+  stroke-width: 1;
+}
+.ps-cv-ov__guide {
+  stroke: var(--cv-guide);
+  stroke-width: 1;
+}
+.ps-cv-ov__marquee {
+  fill: color-mix(in srgb, var(--cv-sel) 10%, transparent);
+  stroke: var(--cv-sel);
+  stroke-width: 1;
+}
+
+.ps-cv-ov__safe-zone {
+  stroke: var(--cv-safe);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.ps-cv-ov__hatch {
+  stroke: var(--cv-safe);
+  opacity: 0.35;
+}
+.ps-cv-ov__safe-label {
+  fill: var(--cv-safe);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+[data-theme='dark'] .ps-cv-ov__safe-label {
+  stroke: rgba(0, 0, 0, 0.7);
+}
+
+/* Crop */
+.ps-cv-ov__crop-image {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.ps-cv-ov__crop-frame {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.6));
+}
+.ps-cv-ov__crop-grid line {
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1;
+}
+
+/* ---------- Text editing ---------- */
+.ps-cv-text {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 1px dashed var(--cv-sel);
+  outline-offset: 2px;
+  background: transparent;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+  z-index: 2;
+}
+.ps-cv-text::placeholder {
+  color: currentColor;
+  opacity: 0.35;
+}
+
+/* ---------- Zoom widget ---------- */
+.ps-cv-zoom {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  box-shadow: var(--shadow-1);
+  color: var(--text);
+}
+.ps-cv-zoom__btn,
+.ps-cv-zoom__pct {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ps-cv-zoom__btn {
+  width: 26px;
+}
+.ps-cv-zoom__pct {
+  min-width: 48px;
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-s);
+}
+.ps-cv-zoom__btn:hover,
+.ps-cv-zoom__pct:hover {
+  background: var(--panel-2);
+}
+.ps-cv-zoom__sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--border);
+}
+
+/* ---------- Floating tool bar (crop) ---------- */
+.ps-cv-floatbar-wrap {
+  position: absolute;
+  top: var(--space-3);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 2 * var(--space-3));
+  z-index: 3;
+  pointer-events: auto;
+}
+.ps-cv--rulers .ps-cv-floatbar-wrap {
+  top: calc(var(--space-3) + 20px);
+}
+.ps-cv-floatbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+}
+.ps-cv-floatbar--hint {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--fs-s);
+  color: var(--text-2);
+}
+.ps-cv-floatbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.ps-cv-floatbar__sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+}
+
+/* ---------- Rulers ---------- */
+.ps-cv-ruler {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--panel);
+}
+.ps-cv-ruler--x {
+  top: 0;
+  left: 0;
+  border-bottom: 1px solid var(--border);
+}
+.ps-cv-ruler--y {
+  top: 0;
+  left: 0;
+  border-right: 1px solid var(--border);
+}
+.ps-cv-ruler line {
+  stroke: var(--text-3);
+  stroke-width: 1;
+}
+.ps-cv-ruler text {
+  fill: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+.ps-cv-ruler-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  z-index: 3;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+@media (max-width: 760px) {
+  .ps-cv-zoom {
+    right: var(--space-2);
+    bottom: var(--space-2);
+  }
+}

@@ -1,0 +1,66 @@
+.ps-ui-toasts {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--strip-h) + 20px);
+  z-index: 950;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.ps-ui-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: min(480px, calc(100vw - 24px));
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--radius-m);
+  background: var(--text);
+  color: var(--panel);
+  box-shadow: var(--shadow-2);
+  pointer-events: auto;
+  animation: ps-ui-toast-in 160ms ease-out;
+}
+.ps-ui-toast--error {
+  background: var(--danger);
+  color: #fff;
+}
+.ps-ui-toast--success svg:first-child {
+  color: var(--success);
+}
+.ps-ui-toast__text {
+  flex: 1;
+  line-height: 1.4;
+}
+.ps-ui-toast__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+}
+.ps-ui-toast__close:hover {
+  opacity: 1;
+}
+@keyframes ps-ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-ui-toast {
+    animation: none;
+  }
+}
+@media (max-width: 760px) {
+  .ps-ui-toasts {
+    top: calc(var(--topbar-h) + 8px);
+    bottom: auto;
+  }
+}

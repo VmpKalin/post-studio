@@ -1,0 +1,45 @@
+.ps-feat-frame__presets {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.ps-feat-frame__preset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+  cursor: pointer;
+  text-align: left;
+}
+.ps-feat-frame__preset:hover {
+  border-color: var(--accent);
+}
+.ps-feat-frame__swatch {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.ps-feat-frame__preset--light .ps-feat-frame__swatch {
+  background: #f4f5f7;
+}
+.ps-feat-frame__preset--dark .ps-feat-frame__swatch {
+  background: #14161b;
+}
+.ps-feat-frame__preset--gradient .ps-feat-frame__swatch {
+  background: linear-gradient(135deg, #1e3a8a, #7c3aed);
+}
+.ps-feat-frame__preset--blur .ps-feat-frame__swatch {
+  background:
+    radial-gradient(circle at 30% 30%, #f59e0b 0, transparent 60%),
+    radial-gradient(circle at 70% 70%, #0ea5e9 0, transparent 60%), #64748b;
+  filter: blur(0.6px);
+}
+.ps-feat-frame__apply {
+  flex: 1;
+}

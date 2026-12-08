@@ -1,4 +1,9 @@
+import { registerFeature } from '@/plugins/registry';
+import { frameFeature } from './frame';
+import { collageFeature } from './collage';
+
 /** Registers the built-in smart features. Adding a feature = one folder in src/features + one line here. */
 export function registerBuiltinFeatures(): void {
-  // filled by feature modules
+  registerFeature(frameFeature);
+  registerFeature(collageFeature);
 }

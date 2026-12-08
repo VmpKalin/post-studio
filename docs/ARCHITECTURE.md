@@ -103,7 +103,8 @@ class PatchCommand implements Command   // forward + inverse Immer patches, JSON
 `src/render/`
 
 ```
-prepareArtboard(doc, artboardId, quality) : Promise<void>   // async: decode bitmaps, fonts, adjusted images (worker)
+prepareArtboard(doc, artboardId, quality, { scale }?) : Promise<release: () => void>  // async: decode, fonts, adjusted images (worker); call release() in finally
+renderToCanvas(doc, artboardId, { scale, quality }) : Promise<OffscreenCanvas | HTMLCanvasElement>  // prepare + render + release
 renderArtboard(ctx, doc, artboardId, opts) : void          // sync: composite using caches
 ```
 

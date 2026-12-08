@@ -52,21 +52,49 @@ export function removeLayers(d: D, ids: Id[]): void {
   }
 }
 
+/** Size-like props scaled (not copied) when propagated to linked layers on artboards of other sizes. */
+const SCALED_KEYS = new Set(['fontSize', 'cornerRadius', 'letterSpacing', 'amount']);
+const SCALED_NESTED_KEYS = new Set(['width', 'paddingX', 'paddingY', 'radius', 'blur', 'offsetX', 'offsetY']);
+
+/** Scale factor from the source layer's artboard to the target layer's artboard. */
+function linkScale(d: D, from: Layer, to: Layer): number {
+  if (from.artboardId === to.artboardId) return 1;
+  const a = getArtboard(d as PostDocument, from.artboardId);
+  const b = getArtboard(d as PostDocument, to.artboardId);
+  if (!a || !b) return 1;
+  return Math.min(b.width / a.width, b.height / a.height);
+}
+
+function scaledValue(k: string, v: unknown, s: number, keys: Set<string>): unknown {
+  return s !== 1 && typeof v === 'number' && keys.has(k) ? v * s : v;
+}
+
 /**
  * Shallow-merge a patch into a layer. Nested objects (transform, shadow, ...) must be passed whole
- * or use updateLayerDeep. Content changes propagate to linked layers.
+ * or use updateNested. Content changes propagate to linked layers; size-like values are scaled
+ * by the ratio between the artboards.
  */
 export function updateLayer<T extends Layer>(d: D, id: Id, patch: Partial<T>): void {
   const l = d.layers[id];
   if (!l) return;
   Object.assign(l, patch);
-  if (l.linkId) {
-    const contentPatch: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(patch)) if (!NON_CONTENT_KEYS.has(k)) contentPatch[k] = v;
-    if (Object.keys(contentPatch).length) {
-      for (const other of Object.values(d.layers)) {
-        if (other.id !== id && other.linkId === l.linkId && other.type === l.type)
-          Object.assign(other, contentPatch);
+  if (!l.linkId) return;
+  const entries = Object.entries(patch).filter(([k]) => !NON_CONTENT_KEYS.has(k));
+  if (!entries.length) return;
+  for (const other of Object.values(d.layers)) {
+    if (other.id === id || other.linkId !== l.linkId || other.type !== l.type) continue;
+    const s = linkScale(d, l as Layer, other as Layer);
+    const target = other as unknown as Record<string, unknown>;
+    for (const [k, v] of entries) {
+      if (v && typeof v === 'object' && !Array.isArray(v)) {
+        target[k] = Object.fromEntries(
+          Object.entries(v as Record<string, unknown>).map(([nk, nv]) => [
+            nk,
+            scaledValue(nk, nv, s, SCALED_NESTED_KEYS),
+          ]),
+        );
+      } else {
+        target[k] = scaledValue(k, v, s, SCALED_KEYS);
       }
     }
   }
@@ -77,13 +105,14 @@ export function updateNested(d: D, id: Id, key: string, patch: Record<string, un
   const l = d.layers[id] as unknown as Record<string, Record<string, unknown>> | undefined;
   if (!l || typeof l[key] !== 'object') return;
   Object.assign(l[key]!, patch);
-  const linkId = (l as unknown as Layer).linkId;
-  if (linkId && !NON_CONTENT_KEYS.has(key)) {
-    for (const other of Object.values(d.layers) as unknown as Record<string, Record<string, unknown>>[]) {
-      const o = other as unknown as Layer;
-      if (o.id !== id && o.linkId === linkId && typeof other[key] === 'object')
-        Object.assign(other[key]!, patch);
-    }
+  const src = l as unknown as Layer;
+  if (!src.linkId || NON_CONTENT_KEYS.has(key)) return;
+  for (const other of Object.values(d.layers) as unknown as Record<string, Record<string, unknown>>[]) {
+    const o = other as unknown as Layer;
+    if (o.id === id || o.linkId !== src.linkId || typeof other[key] !== 'object') continue;
+    const s = linkScale(d, src, o);
+    for (const [nk, nv] of Object.entries(patch))
+      other[key]![nk] = scaledValue(nk, nv, s, SCALED_NESTED_KEYS);
   }
 }
 
@@ -103,15 +132,23 @@ export function translateLayers(d: D, ids: Id[], dx: number, dy: number): void {
   syncGroupBounds(d, ids);
 }
 
-/** Recompute stored transform of groups from children (groups are logical containers). */
-export function syncGroupBounds(d: D, ids?: Id[]): void {
-  const groups = Object.values(d.layers).filter(
-    (l) =>
-      l.type === 'group' && (!ids || ids.includes(l.id) || ids.some((i) => d.layers[i]?.parentId === l.id)),
-  );
+/**
+ * Recompute stored transforms of groups from their children (groups are logical containers).
+ * Deepest groups first, so nested groups and their ancestors are all up to date.
+ * `ids` is accepted for API compatibility; every group is refreshed (cheap: groups are few).
+ */
+export function syncGroupBounds(d: D, _ids?: Id[]): void {
+  const depth = (l: Layer): number =>
+    l.parentId && d.layers[l.parentId] ? 1 + depth(d.layers[l.parentId] as Layer) : 0;
+  const groups = Object.values(d.layers)
+    .filter((l) => l.type === 'group')
+    .sort((a, b) => depth(b as Layer) - depth(a as Layer));
   for (const g of groups) {
     const b = layerBounds(d as PostDocument, g.id);
-    if (b) Object.assign(g.transform, { x: b.x, y: b.y, width: b.width, height: b.height, rotation: 0 });
+    if (!b) continue;
+    const t = g.transform;
+    if (t.x !== b.x || t.y !== b.y || t.width !== b.width || t.height !== b.height || t.rotation !== 0)
+      Object.assign(t, { x: b.x, y: b.y, width: b.width, height: b.height, rotation: 0 });
   }
 }
 

@@ -1,0 +1,38 @@
+.ps-ui-keys__search {
+  width: 100%;
+  margin-bottom: var(--space-3);
+}
+.ps-ui-keys__empty {
+  color: var(--text-3);
+}
+.ps-ui-keys__groups {
+  columns: 2 260px;
+  column-gap: var(--space-5);
+}
+.ps-ui-keys__group {
+  break-inside: avoid;
+  margin-bottom: var(--space-4);
+}
+.ps-ui-keys__group dl {
+  margin: 0;
+}
+.ps-ui-keys__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ps-ui-keys__row dt {
+  color: var(--text);
+}
+.ps-ui-keys__row dd {
+  margin: 0;
+  white-space: nowrap;
+}
+.ps-ui-keys__or {
+  margin: 0 4px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}

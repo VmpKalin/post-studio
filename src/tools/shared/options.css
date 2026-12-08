@@ -1,0 +1,84 @@
+/* Tool options panels (drawing tools, crop). */
+.ps-cv-opt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ps-cv-opt__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ps-cv-opt__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ps-cv-opt__value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.ps-cv-opt__range {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.ps-cv-opt__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ps-cv-opt__swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  background-clip: padding-box;
+}
+.ps-cv-opt__swatch[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ps-cv-opt__color {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-s);
+  background: var(--panel-2);
+  cursor: pointer;
+}
+
+.ps-cv-opt__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-m);
+  color: var(--text);
+  cursor: pointer;
+}
+.ps-cv-opt__toggle input {
+  accent-color: var(--accent);
+}
+
+.ps-cv-opt__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.ps-cv-opt__choice {
+  height: 28px;
+  padding: 0 var(--space-2);
+  font-size: var(--fs-s);
+}

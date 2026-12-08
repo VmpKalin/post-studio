@@ -127,6 +127,15 @@ export class History {
     return this.future.length > 0;
   }
 
+  /** Label of the step undo would revert, for tooltips. */
+  get undoLabel(): string | null {
+    return this.past[this.past.length - 1]?.label ?? null;
+  }
+
+  get redoLabel(): string | null {
+    return this.future[this.future.length - 1]?.label ?? null;
+  }
+
   get totalBytes(): number {
     return this.bytes;
   }
@@ -138,7 +147,9 @@ export class History {
       last &&
       cmd.mergeKey &&
       last.mergeKey === cmd.mergeKey &&
-      cmd.ts - last.ts <= this.opts.mergeWindowMs
+      // Per-gesture keys ("gesture:...") are unique and sealed on pointer up, so they always merge,
+      // even if the pointer pauses mid-drag. Reused keys (nudge, sliders) merge inside the time window.
+      (cmd.mergeKey.startsWith('gesture:') || cmd.ts - last.ts <= this.opts.mergeWindowMs)
     ) {
       this.bytes -= last.size;
       last.absorb(cmd);

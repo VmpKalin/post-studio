@@ -34,11 +34,24 @@ export function eventToKey(e: KeyboardEvent): string {
   if (isMac ? e.metaKey : e.ctrlKey) parts.push('mod');
   if (e.altKey) parts.push('alt');
   let key = e.key.toLowerCase();
+  // Layout independent letters, digits and brackets (Ukrainian layout, Shift+digit) come from e.code.
+  const code = e.code || '';
+  let physical = false;
+  if (/^Key[A-Z]$/.test(code)) {
+    key = code.slice(3).toLowerCase();
+    physical = true;
+  } else if (/^Digit\d$/.test(code) && (e.shiftKey || e.metaKey || e.ctrlKey)) {
+    key = code.slice(5);
+    physical = true;
+  } else if (code === 'BracketLeft' || code === 'BracketRight') {
+    key = code === 'BracketLeft' ? '[' : ']';
+    physical = true;
+  }
   if (key === ' ') key = 'space';
   if (key === 'backspace') key = 'delete';
   if (key === 'del') key = 'delete';
   // Shift is implied by the character for symbols like "?" and "+".
-  const symbol = key.length === 1 && !/[a-z0-9]/.test(key);
+  const symbol = !physical && key.length === 1 && !/[a-z0-9]/.test(key);
   if (e.shiftKey && !symbol) parts.push('shift');
   parts.push(key);
   // canonical order: shift+mod+alt+key
