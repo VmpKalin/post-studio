@@ -255,11 +255,8 @@ function FillView({
 
   const content = useMemo<TemplateContent>(() => ({ text, photos, options }), [text, photos, options]);
   const debounced = useDebounced(content, 180);
-  const target = targetSizeFor(spec, size);
-  const built = useMemo(
-    () => safeScratch(spec, target, theme, debounced),
-    [spec, target.formatId, target.width, target.height, theme, debounced],
-  ); // eslint-disable-line react-hooks/exhaustive-deps
+  const target = useMemo(() => targetSizeFor(spec, size), [spec, size]);
+  const built = useMemo(() => safeScratch(spec, target, theme, debounced), [spec, target, theme, debounced]);
   const name = templateName(spec);
 
   const setOption = (key: string, v: OptionValue) => {

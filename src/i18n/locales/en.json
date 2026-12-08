@@ -798,5 +798,822 @@
       "download": "Download ({size})",
       "cancel": "Not now"
     }
+  },
+  "ai": {
+    "shortcutGroup": "AI",
+    "menu": {
+      "caption": "Post text",
+      "makePost": "Make a post from these photos",
+      "altText": "Alt text",
+      "settings": "AI settings"
+    },
+    "common": {
+      "cancelRequest": "Cancel request",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "The browser did not allow copying. Select the text and copy it by hand.",
+      "dismiss": "Dismiss",
+      "language": "Output language",
+      "noKey": "To use AI, add your own key in AI settings.",
+      "preparing": "Preparing images to send...",
+      "working": "The model is working..."
+    },
+    "languages": {
+      "uk": "Ukrainian",
+      "en": "English (simple)",
+      "ukShort": "UK",
+      "enShort": "EN"
+    },
+    "platforms": {
+      "linkedin": "LinkedIn",
+      "telegram": "Telegram",
+      "instagram": "Instagram",
+      "youtube": "YouTube",
+      "threads": "Threads"
+    },
+    "tones": {
+      "linkedin": "Tone: professional. 80-180 words, short paragraphs, a question at the end. 3-5 hashtags.",
+      "telegram": "Tone: casual and friendly. 40-120 words. Up to 3 hashtags.",
+      "instagram": "Tone: short. 1-3 sentences, up to 50 words. 5-10 hashtags.",
+      "youtube": "Tone: video description. 2-3 sentences about what viewers will see. 3-5 hashtags.",
+      "threads": "Tone: conversational, one idea, up to 450 characters. Up to 2 hashtags."
+    },
+    "models": {
+      "claude-opus-5-5": "Claude Opus 5.5 (best quality)",
+      "claude-sonnet-5-5": "Claude Sonnet 5.5 (faster, cheaper)",
+      "claude-haiku-5-5": "Claude Haiku 5.5 (fastest, cheapest)"
+    },
+    "images": {
+      "photo": "Photo {n}"
+    },
+    "layerNames": {
+      "title": "Title",
+      "handle": "Handle"
+    },
+    "cmd": {
+      "applyTitle": "AI title",
+      "addTitle": "Add title",
+      "fitTitle": "Shorten title",
+      "saveCaption": "Save post text",
+      "altText": "Alt text",
+      "makePost": "Post from photos"
+    },
+    "settings": {
+      "title": "AI settings",
+      "open": "AI settings",
+      "intro": "PostStudio uses your own key. The key is stored only in this browser (localStorage) and is sent only to the provider you choose. No accounts, no tracking.",
+      "provider": "Provider",
+      "anthropic": "Claude (Anthropic)",
+      "openai": "OpenAI-compatible",
+      "openaiShort": "an OpenAI-compatible server",
+      "anthropicKey": "Anthropic API key",
+      "anthropicKeyHint": "You can create a key in the Claude Console (platform.claude.com) under API keys.",
+      "openaiKey": "API key",
+      "keyPlaceholder": "Paste your key",
+      "saveKey": "Save key",
+      "deleteKey": "Delete key",
+      "model": "Model",
+      "customModel": "Other model (type the id)",
+      "baseUrl": "Base URL",
+      "modelName": "Model name",
+      "corsNote": "Requests go straight from the browser, with no proxy. The server must allow CORS for this page, or the browser blocks the request.",
+      "test": "Test connection",
+      "testing": "Testing...",
+      "testOk": "Works: {name}",
+      "testHint": "The test sends no text and no images: only the key, to read the model info.",
+      "language": "Default output language",
+      "privacy": "Before every request PostStudio shows exactly what will be sent (the images and the full prompt) and waits for you to confirm. Images are sent only then.",
+      "done": "Done"
+    },
+    "preview": {
+      "title": "Check what will be sent",
+      "destination": "Destination",
+      "images": "Images: {count}, {size} in total (exactly this size)",
+      "noImages": "No images are sent, only text.",
+      "system": "Instructions for the model",
+      "prompt": "Prompt",
+      "schema": "Answer format (JSON schema)",
+      "note": "Nothing is sent until you press Send.",
+      "send": "Send",
+      "cancel": "Cancel"
+    },
+    "caption": {
+      "title": "Post text",
+      "source": "What the model sees",
+      "sourceSelection": "Selected photos ({count})",
+      "sourceActive": "Current artboard",
+      "sourceAll": "All artboards ({count})",
+      "sendImages": "Send images",
+      "note": "Short note",
+      "notePlaceholder": "What is the post about? Key facts, names, numbers, call to action.",
+      "platform": "Platform",
+      "generate": "Generate",
+      "generateLocal": "Titles and hashtags on this device",
+      "localNeedsNote": "The local model cannot see images. Write a short note about the post.",
+      "titles": "Titles",
+      "useTitle": "Put in layer",
+      "addTitle": "Add as title",
+      "replaceIn": "Replace the text in layer \"{name}\"",
+      "titleApplied": "Title added",
+      "postText": "Post text",
+      "copyText": "Copy text",
+      "hashtags": "Hashtags",
+      "copyPost": "Copy post",
+      "save": "Save to project",
+      "saved": "Post text saved to the project",
+      "privacy": "Data is sent only after you confirm: {provider}."
+    },
+    "fit": {
+      "title": "Fit the title",
+      "fits": "The text fits its box",
+      "overflow": "The text does not fit at the current font size",
+      "hint": "AI suggests shorter versions that keep the meaning. Each one is checked here, on your device.",
+      "suggest": "Suggest shorter",
+      "suggestLocal": "Shorten on this device",
+      "optionFits": "Fits",
+      "optionTooLong": "Too long",
+      "apply": "Apply",
+      "none": "No versions shorter than the original."
+    },
+    "alt": {
+      "title": "Alt text",
+      "dialogTitle": "Alt text for artboards",
+      "label": "Image description",
+      "labelFor": "Alt text: {name}",
+      "placeholder": "What the image shows, for people who cannot see it",
+      "hint": "Screen readers read alt text aloud. Add it when you publish the post.",
+      "generate": "Generate",
+      "generateAll": "Generate for all ({count})",
+      "allArtboards": "All artboards...",
+      "copyAll": "Copy all",
+      "heading": "Alt text"
+    },
+    "makePost": {
+      "noPhotos": "Add photos to the project first.",
+      "writingTitle": "AI is writing a title...",
+      "placeholder": "Your title here",
+      "placeholderUsed": "A placeholder title was used.",
+      "done": "The post is ready. Every layer is editable.",
+      "donePlaceholder": "The post is ready. Edit the selected title to write your own.",
+      "failed": "Could not make a post from the photos."
+    },
+    "local": {
+      "title": "Local model",
+      "experimental": "Experimental",
+      "modelName": "Local language model",
+      "modelPurpose": "Writes titles and hashtags right on this device (WebGPU), with no key and no data sent.",
+      "description": "{name}, about {size} to download once, then it works offline. Text only: titles and hashtags from your note. Lower quality than Claude.",
+      "enable": "Turn on the local model",
+      "unavailable": "The local model is not available: this browser does not support WebGPU."
+    },
+    "errors": {
+      "no-key": "No key yet. Add a key in AI settings.",
+      "invalid-key": "The key does not work. Check that you copied all of it, or create a new one.",
+      "permission": "This key has no access to the chosen model or action.",
+      "billing": "There is a billing problem in your provider account. Check your balance or spend limits.",
+      "rate-limit": "Too many requests, or a limit was reached. Wait a minute and try again.",
+      "network": "Cannot reach the server. Check your internet connection and try again.",
+      "networkOpenai": "The server did not answer. Check the address and your connection. The server must allow CORS for browser requests, or the browser blocks the request.",
+      "cors": "The browser blocked the request (CORS). The server must allow requests from this page.",
+      "timeout": "The model took too long to answer. Try again or pick a faster model.",
+      "aborted": "Request cancelled.",
+      "refusal": "The model declined this request. Change the note or the images and try again.",
+      "truncated": "The answer was cut off. Try again.",
+      "model-not-found": "Model not found, or not available for this key. Check the model name.",
+      "overloaded": "The service is busy right now. Try again in a few minutes.",
+      "too-large": "The request is too large. Send fewer images.",
+      "bad-request": "The server did not accept the request. Check the model and settings.",
+      "invalid-output": "The model answered in an unexpected format. Try again.",
+      "webgpu-unavailable": "This browser does not support WebGPU, so the local model is not available.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
+  "animation": {
+    "title": "Animation",
+    "menu": {
+      "timeline": "Animation timeline",
+      "export": "Export video or GIF"
+    },
+    "shortcuts": {
+      "timeline": "Show or hide the timeline",
+      "play": "Play or pause the animation",
+      "export": "Export video"
+    },
+    "presets": {
+      "fadeIn": "Fade in",
+      "slideLeft": "Slide in from left",
+      "slideRight": "Slide in from right",
+      "slideTop": "Slide in from top",
+      "slideBottom": "Slide in from bottom",
+      "popIn": "Pop in",
+      "kenBurns": "Slow zoom (Ken Burns)",
+      "typewriter": "Typewriter",
+      "wordReveal": "Word by word",
+      "counter": "Counter",
+      "highlightSweep": "Highlight sweep",
+      "collageStagger": "Collage cells one by one",
+      "custom": "Custom animation"
+    },
+    "params": {
+      "duration": "Duration",
+      "delay": "Delay",
+      "easing": "Motion",
+      "distance": "Distance",
+      "fade": "Fade in too",
+      "zoom": "Zoom",
+      "stagger": "Time between cells"
+    },
+    "easings": {
+      "linear": "Linear",
+      "easeIn": "Ease in",
+      "easeOut": "Ease out",
+      "easeInOut": "Smooth",
+      "backOut": "Overshoot",
+      "bounceOut": "Bounce"
+    },
+    "props": {
+      "dx": "Offset X",
+      "dy": "Offset Y",
+      "scale": "Scale",
+      "rotation": "Rotation",
+      "opacity": "Opacity",
+      "reveal": "Text reveal",
+      "sweep": "Sweep"
+    },
+    "panel": {
+      "layerTitle": "Layer animation",
+      "add": "Add animation",
+      "choose": "Choose an animation",
+      "remove": "Remove animation",
+      "applied": "Animation added",
+      "openTimeline": "Open timeline",
+      "preview": "Preview",
+      "artboardTitle": "Animation and video",
+      "animatedCount": {
+        "one": "{count} animated layer",
+        "other": "{count} animated layers"
+      },
+      "noneYet": "Select a layer and add an animation, or animate the collage cells.",
+      "collage": "Collage cells one by one",
+      "collageDone": {
+        "one": "Animated {count} cell",
+        "other": "Animated {count} cells"
+      },
+      "exportVideo": "Export video"
+    },
+    "timeline": {
+      "label": "Animation timeline",
+      "play": "Play",
+      "pause": "Pause",
+      "toStart": "Back to start",
+      "duration": "Duration, s",
+      "fps": "Frames per second",
+      "loop": "Loop",
+      "carousel": "Carousel",
+      "carouselHint": "All artboards in sequence with a transition",
+      "transition": "Transition, ms",
+      "addKey": "Keyframe at the playhead",
+      "deleteKey": "Delete keyframe",
+      "keyframe": "Keyframe",
+      "time": "Time, ms",
+      "collapse": "Collapse timeline",
+      "scrub": "Playhead position",
+      "empty": "No animated layers. Select a layer and add an animation.",
+      "addFor": "Animate the selected layer",
+      "noSelection": "Select a layer on the canvas",
+      "keyframeOf": "Keyframe of {name} at {time}"
+    },
+    "export": {
+      "title": "Export video",
+      "format": "Format",
+      "formatHint": {
+        "mp4": "H.264, best for Reels, Shorts and LinkedIn",
+        "webm": "VP9, smaller file, good for the web",
+        "gif": "No sound, up to 640 px and 15 fps"
+      },
+      "size": "Size",
+      "sizes": {
+        "reels": "Reels / Shorts 9:16",
+        "linkedinSquare": "LinkedIn 1:1",
+        "linkedinWide": "LinkedIn 16:9",
+        "current": "Artboard size"
+      },
+      "fit": "Fit",
+      "fitContain": "Contain",
+      "fitCover": "Cover",
+      "fps": "FPS",
+      "source": "What to export",
+      "sourceCurrent": "Current artboard",
+      "sourceCarousel": "Carousel: all artboards ({count})",
+      "duration": "Duration",
+      "estimate": "Estimated size",
+      "upTo": "up to {size}",
+      "checking": "Checking browser support...",
+      "unsupported": "This browser cannot record video. Try GIF or another browser.",
+      "recorderNote": "Video encoding is not available, so recording runs in real time and takes as long as the video.",
+      "containerFallback": "MP4 is not available here, WebM will be saved.",
+      "gifCapped": "GIF is limited to {seconds} s.",
+      "noTimeline": "This artboard has no animation yet: the video will be static for {seconds} s.",
+      "preparing": "Preparing images...",
+      "progress": "Frame {done} of {total}",
+      "export": "Export",
+      "cancel": "Cancel",
+      "done": "Saved: {name}",
+      "failed": "Could not export the video",
+      "canceled": "Export canceled",
+      "audioDropped": "Music could not be added to the file",
+      "kb": "KB",
+      "mb": "MB"
+    },
+    "audio": {
+      "title": "Music",
+      "include": "Add music",
+      "pick": "Choose audio file",
+      "replace": "Replace",
+      "remove": "Remove music",
+      "volume": "Volume",
+      "fadeIn": "Fade in, ms",
+      "fadeOut": "Fade out, ms",
+      "offset": "Start in track, s",
+      "hint": "Your own file, it stays on this device. GIF has no sound.",
+      "added": "Music added",
+      "errors": {
+        "not-audio": "This is not an audio file",
+        "too-large": "The file is too large (50 MB max)",
+        "decode-failed": "The browser cannot open this audio file"
+      }
+    },
+    "units": {
+      "s": "s",
+      "ms": "ms"
+    }
+  },
+  "autoredact": {
+    "title": "Hide sensitive data",
+    "menu": "Find sensitive data",
+    "tool": "Redaction assistant",
+    "intro": "Finds emails, phone numbers, API keys, card numbers, IBANs, tokens in links, IP addresses, names and faces. You decide what to hide.",
+    "privacy": "Everything happens on this device: images are never uploaded.",
+    "optText": "Text (emails, keys, phones)",
+    "optNames": "People's names",
+    "optFaces": "Faces",
+    "start": "Find sensitive data",
+    "targetLayer": "Layer: {name}",
+    "targetArtboard": "Checking the whole artboard",
+    "scanning": "Looking for sensitive data",
+    "phase": {
+      "consent": "Waiting for permission to download the model",
+      "loading": "Loading model",
+      "reading": "Reading text",
+      "faces": "Looking for faces",
+      "done": {
+        "one": "Done: found {count}",
+        "other": "Done: found {count}"
+      },
+      "doneNone": "Done: nothing sensitive found"
+    },
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "close": "Close",
+    "textStyle": "Hide text with",
+    "faceStyle": "Hide faces with",
+    "styles": {
+      "redact": "Box",
+      "blur": "Blur",
+      "pixelate": "Pixelate"
+    },
+    "styleHint": "A solid box is the safest choice for text: blur and pixelation can sometimes be reversed.",
+    "listLabel": "Findings",
+    "faceItem": "Face in the photo",
+    "accept": "Hide",
+    "reject": "Keep",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject all",
+    "apply": {
+      "one": "Hide {count} area",
+      "other": "Hide {count} areas"
+    },
+    "applyNone": "Mark what to hide",
+    "reviewHint": "Click a box on the canvas or a row in the list to accept or reject it. Enter hides the marked areas, Esc closes.",
+    "noneHint": "You can still hide an area by hand with the Redact tool (K).",
+    "cmdApply": "Hide sensitive data",
+    "applied": {
+      "one": "Hid {count} area",
+      "other": "Hid {count} areas"
+    },
+    "layerName": "{effect}: {kind}",
+    "kinds": {
+      "email": "Email",
+      "phone": "Phone",
+      "secret": "Key",
+      "iban": "IBAN",
+      "card": "Card",
+      "url-token": "URL token",
+      "ip": "IP address",
+      "name": "Name",
+      "face": "Face"
+    },
+    "models": {
+      "ocr": "text recognition (Ukrainian and English)",
+      "ocrPurpose": "Needed to read text in the image and find emails, phone numbers, keys and other sensitive data.",
+      "faces": "face detection",
+      "facesPurpose": "Needed to find faces: for hiding them and for framing photos in collages."
+    },
+    "errors": {
+      "declined": "The model download was not allowed, so nothing was checked.",
+      "network": "Could not download the model. Check the connection and try again.",
+      "unsupported": "This browser lacks a feature this needs. Try a recent Chrome, Edge, Firefox or Safari.",
+      "generic": "Could not analyze the image. Please try again.",
+      "nothingOn": "Turn on text or face search.",
+      "noImages": "There are no photos on the artboard to look for faces in."
+    },
+    "notes": {
+      "facesFailed": "Faces could not be checked; showing text findings only.",
+      "textSkipped": "Text was not checked: the model was not downloaded.",
+      "facesSkipped": "Faces were not checked: the model was not downloaded."
+    },
+    "collage": {
+      "detectFaces": "Detect faces for better crops",
+      "detecting": "Looking for faces",
+      "facesOn": "Faces are used for cropping"
+    }
+  },
+  "imagetools": {
+    "shortcutGroup": "Smart tools",
+    "busy": "This photo is still being processed",
+    "selectImage": "Select a photo first",
+    "models": {
+      "segment": "Person cut-out",
+      "segmentPurpose": "A MediaPipe model finds the person in the photo (hair, face, clothes) and makes the background transparent."
+    },
+    "image": {
+      "title": "Smart tools"
+    },
+    "job": {
+      "prepare": "Preparing...",
+      "download": "Downloading model: {pct}",
+      "init": "Starting model...",
+      "process": "Processing...",
+      "processPct": "Processing: {pct}",
+      "save": "Saving..."
+    },
+    "bg": {
+      "action": "Remove background",
+      "hint": "Cut the person out of the photo. Runs on this device, the photo is never uploaded.",
+      "command": "Remove background",
+      "done": "Background removed. You can restore the original.",
+      "noSubject": "Could not find a person in this photo",
+      "downloadFailed": "Could not download the model. Check your internet connection.",
+      "initFailed": "Could not start the model in this browser",
+      "failed": "Could not remove the background"
+    },
+    "restore": {
+      "action": "Restore original",
+      "command": "Restore original photo",
+      "missing": "The original photo is missing from the project"
+    },
+    "enhance": {
+      "action": "Auto-enhance",
+      "hint": "Exposure, white balance and contrast from the photo histogram. Fine-tune with the sliders afterwards.",
+      "command": "Auto-enhance",
+      "done": "Adjustments applied, tweak them under Adjustments",
+      "failed": "Could not analyze the photo"
+    },
+    "upscale": {
+      "action": "Upscale 2x",
+      "blurry": "This photo will look soft in the export: it is stretched {factor}x beyond its pixels.",
+      "honest": "Improved scaling (Lanczos and sharpening), not AI. It does not invent detail that is not in the photo.",
+      "command": "Upscale photo 2x",
+      "done": "Photo upscaled to {width} x {height}",
+      "failed": "Could not upscale the photo",
+      "tooLarge": "The photo is already large, no upscale needed"
+    },
+    "palette": {
+      "title": "Palette from photo",
+      "loading": "Analyzing colors...",
+      "noImage": "Add a photo to get a palette",
+      "asBackground": "Click a color to use it as the artboard background",
+      "asText": "Text color from the photo palette",
+      "gradients": "Gradients",
+      "useBg": "Artboard background: {color}",
+      "useText": "Text color: {color}",
+      "useGradient": "Background gradient: {from} - {to}",
+      "bgCommand": "Background from palette",
+      "textCommand": "Text color from palette"
+    },
+    "title": {
+      "section": "Title placement",
+      "menu": "Find a place for the title",
+      "hint": "Finds the calmest area of the image, where a title reads best.",
+      "find": "Find a calm area",
+      "searching": "Searching...",
+      "again": "Search again",
+      "place": "Place title here",
+      "dismiss": "Hide suggestion",
+      "boxLabel": "Suggested title area",
+      "calmHigh": "Calm, even area.",
+      "calmMid": "Fairly calm area.",
+      "calmLow": "The background is busy everywhere, a backdrop helps.",
+      "willMove": "\"{name}\" will move here.",
+      "willAdd": "A new title will be added.",
+      "placeholder": "Your title",
+      "command": "Place title",
+      "none": "Could not find a place for the title",
+      "found": "Found a place, see the panel on the right",
+      "failed": "Could not analyze the artboard"
+    },
+    "contrast": {
+      "title": "Text contrast",
+      "menu": "Check text contrast",
+      "checking": "Checking...",
+      "noText": "No text on this artboard",
+      "allGood": "All text reads well",
+      "summary": {
+        "one": "{count} text is hard to read",
+        "other": "{count} texts are hard to read"
+      },
+      "ok": "Contrast {ratio}, target {min}",
+      "low": "Too low: {ratio}, needs {min}",
+      "fix": "Fix",
+      "fixPillHint": "A color alone is not enough here: a backdrop will be added",
+      "fixAll": "Fix all",
+      "fixCommand": "Fix text contrast",
+      "fixAllCommand": "Fix contrast of all text",
+      "failed": "Could not check contrast"
+    },
+    "text": {
+      "title": "Contrast and color",
+      "place": "Move into a calm area"
+    }
+  },
+  "templates": {
+    "menu": {
+      "gallery": "Templates",
+      "brandKit": "Brand kit",
+      "batch": "Batch mode",
+      "saveTemplate": "Save as template",
+      "applyBrand": "Apply brand to this post"
+    },
+    "history": {
+      "apply": "Template: {name}",
+      "applyBrand": "Apply brand",
+      "cutout": "Background cut-out"
+    },
+    "builtin": {
+      "screenshot": {
+        "name": "Screenshot with title",
+        "desc": "A screenshot in your brand frame with a title and caption"
+      },
+      "code": {
+        "name": "Code snippet card",
+        "desc": "Syntax highlighted code in an editor window"
+      },
+      "quote": {
+        "name": "Quote card",
+        "desc": "A big quote with the author and a photo"
+      },
+      "stat": {
+        "name": "Stat card",
+        "desc": "One big number with a label and a source"
+      },
+      "collage": {
+        "name": "Event photo collage",
+        "desc": "Event name and a collage of up to 6 photos"
+      },
+      "beforeAfter": {
+        "name": "Before / after",
+        "desc": "Two photos side by side with labels"
+      },
+      "meetup": {
+        "name": "Meetup announcement",
+        "desc": "Title, date, place and a photo"
+      },
+      "carousel": {
+        "name": "Tips carousel",
+        "desc": "A cover, N tips and a closing slide"
+      },
+      "youtube": {
+        "name": "YouTube thumbnail",
+        "desc": "Cut-out person and big text, 1280x720"
+      }
+    },
+    "slots": {
+      "screenshot": "Screenshot",
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "eventName": "Event name",
+      "dateLine": "Date and place",
+      "photoN": "Photo {n}",
+      "quote": "Quote",
+      "author": "Author",
+      "authorRole": "Author's role",
+      "avatar": "Author photo",
+      "code": "Code",
+      "before": "Before photo",
+      "after": "After photo",
+      "beforeLabel": "Before label",
+      "afterLabel": "After label",
+      "number": "Number",
+      "statLabel": "What the number means",
+      "source": "Source",
+      "date": "Date and time",
+      "place": "Place",
+      "kicker": "Label above the title",
+      "description": "Description",
+      "eventPhoto": "Photo",
+      "coverTitle": "Cover title",
+      "tipTitle": "Tip {n}: title",
+      "tipBody": "Tip {n}: text",
+      "cta": "Call to action on the last slide",
+      "person": "Photo of a person",
+      "bigText": "Big text",
+      "badge": "Badge"
+    },
+    "options": {
+      "language": "Code language",
+      "auto": "Automatic",
+      "codeTheme": "Code theme",
+      "light": "Light",
+      "dark": "Dark",
+      "lineNumbers": "Line numbers",
+      "tipCount": "Number of tips"
+    },
+    "copy": {
+      "screenshot": {
+        "title": "The feature you have been waiting for",
+        "subtitle": "What changed and why it makes life easier"
+      },
+      "code": {
+        "title": "Debounce in 10 lines",
+        "comment": "calls fn only after a pause"
+      },
+      "quote": {
+        "quote": "The best code is the code you never had to write.",
+        "author": "Olena Koval",
+        "role": "Senior Engineer"
+      },
+      "stat": {
+        "number": "87%",
+        "label": "of teams ship faster after moving to CI",
+        "caption": "Source: community survey, 2026"
+      },
+      "collage": {
+        "title": "How it went",
+        "subtitle": "Kyiv Frontend Meetup, March 14"
+      },
+      "beforeAfter": {
+        "title": "What changed",
+        "before": "Before",
+        "after": "After"
+      },
+      "meetup": {
+        "title": "Frontend Meetup #12",
+        "date": "March 14, 7 PM",
+        "place": "Kyiv, Unit City",
+        "kicker": "Meetup",
+        "description": "Three talks, networking and pizza. Free entry, registration required."
+      },
+      "carousel": {
+        "title": "{count} tips that will save you hours",
+        "subtitle": "Swipe to learn more",
+        "kicker": "{count} tips",
+        "tipTitle": "Tip {n}",
+        "tipBody": "A short explanation of why it matters and how to apply it today.",
+        "cta": "Save this so you don't lose it",
+        "slideName": "Slide {n}"
+      },
+      "youtube": {
+        "title": "I built it in 1 day",
+        "badge": "New"
+      }
+    },
+    "layers": {
+      "photo": "Photo",
+      "logo": "Logo",
+      "handle": "Handle",
+      "quoteMark": "Quote mark",
+      "accent": "Accent",
+      "decor": "Decoration",
+      "window": "Window",
+      "windowButton": "Window button",
+      "fileName": "File name",
+      "separator": "Separator",
+      "lineNumbers": "Line numbers",
+      "progress": "Progress",
+      "number": "Number",
+      "page": "Page"
+    },
+    "gallery": {
+      "title": "Templates",
+      "builtIn": "Built-in",
+      "mine": "My templates",
+      "emptyMine": "Your templates will appear here. Open a design and choose \"Save as template\".",
+      "format": "Format: {name}",
+      "use": "Choose",
+      "back": "Back",
+      "fillTitle": "Fill in the content",
+      "fillHint": "Everything else stays editable after it is created.",
+      "create": "Create",
+      "creating": "Creating...",
+      "pickPhoto": "Choose photo",
+      "changePhoto": "Replace",
+      "removePhoto": "Remove",
+      "detected": "Detected: {name}",
+      "newArtboard": "The template will be placed on a new artboard after the current one.",
+      "rename": "Rename",
+      "delete": "Delete",
+      "confirmDelete": "Delete template \"{name}\"? This cannot be undone.",
+      "export": "Export templates",
+      "import": "Import",
+      "imported": "Templates imported: {count}",
+      "importFailed": "Could not read the templates file",
+      "created": "Done. Everything is editable.",
+      "cutoutFailed": "Could not remove the background, the photo is kept as is",
+      "cutoutRunning": "Removing background...",
+      "photoFailed": "Could not open the photo",
+      "storageUnavailable": "Browser storage is unavailable: your templates will not be saved",
+      "currentFormat": "Current {w}x{h}",
+      "formatLabel": "Format"
+    },
+    "brand": {
+      "title": "Brand kit",
+      "intro": "Applied to every new post and all templates. Stored only in this browser.",
+      "handle": "Handle",
+      "handlePlaceholder": "@nickname",
+      "logo": "Logo",
+      "pickLogo": "Choose image",
+      "removeLogo": "Remove",
+      "fonts": "Fonts",
+      "fontTitle": "Headings",
+      "fontBody": "Body",
+      "fontCode": "Code",
+      "palette": "Palette",
+      "paletteRoles": {
+        "0": "Background",
+        "1": "Text",
+        "2": "Accent",
+        "3": "Accent 2",
+        "4": "Cards",
+        "5": "Extra"
+      },
+      "addColor": "Add color",
+      "removeColor": "Remove color",
+      "frame": "Default frame style",
+      "frameStyles": {
+        "light": "Light",
+        "dark": "Dark",
+        "gradient": "Gradient",
+        "blur": "Blurred photo"
+      },
+      "save": "Save",
+      "saved": "Brand kit saved",
+      "applyToPost": "Apply to this post",
+      "applied": "Brand applied",
+      "reset": "Reset",
+      "preview": "Preview",
+      "logoFailed": "Could not open the logo"
+    },
+    "save": {
+      "title": "Save as template",
+      "name": "Template name",
+      "defaultName": "My template",
+      "slots": "What to ask for",
+      "slotsHint": "Checked layers become fields to fill in. Everything else stays as in the template.",
+      "noSlots": "There is no text or photo on this artboard to fill in.",
+      "slotText": "Text",
+      "slotPhoto": "Photo",
+      "save": "Save template",
+      "saved": "Template saved",
+      "failed": "Could not save the template"
+    },
+    "batch": {
+      "title": "Batch mode",
+      "intro": "One template, many photos: a design for each photo, all in one zip.",
+      "template": "Template",
+      "photos": "Photos",
+      "pickPhotos": "Choose photos",
+      "photoCount": {
+        "one": "{count} photo",
+        "other": "{count} photos"
+      },
+      "titles": "Titles (optional)",
+      "titlesHint": "One line per photo, or CSV with field names in the first row.",
+      "titlesFile": "Load CSV",
+      "common": "Shared content",
+      "photoSlot": "Where photos go",
+      "titleSlot": "Where titles go",
+      "noPhotoSlot": "This template has no place for a photo",
+      "preview": "Preview",
+      "format": "File format",
+      "quality": "Quality",
+      "generate": "Create and download ZIP",
+      "progress": "Creating {done} of {total}",
+      "cancel": "Cancel",
+      "cancelled": "Batch cancelled",
+      "done": "Done: {count} files",
+      "failed": "Could not create the batch",
+      "skipped": "Photos skipped: {count}",
+      "noCutout": "Batch mode does not remove backgrounds"
+    }
   }
 }
