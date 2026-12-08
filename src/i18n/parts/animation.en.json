@@ -1,0 +1,162 @@
+{
+  "animation": {
+    "title": "Animation",
+    "menu": {
+      "timeline": "Animation timeline",
+      "export": "Export video or GIF"
+    },
+    "shortcuts": {
+      "timeline": "Show or hide the timeline",
+      "play": "Play or pause the animation",
+      "export": "Export video"
+    },
+    "presets": {
+      "fadeIn": "Fade in",
+      "slideLeft": "Slide in from left",
+      "slideRight": "Slide in from right",
+      "slideTop": "Slide in from top",
+      "slideBottom": "Slide in from bottom",
+      "popIn": "Pop in",
+      "kenBurns": "Slow zoom (Ken Burns)",
+      "typewriter": "Typewriter",
+      "wordReveal": "Word by word",
+      "counter": "Counter",
+      "highlightSweep": "Highlight sweep",
+      "collageStagger": "Collage cells one by one",
+      "custom": "Custom animation"
+    },
+    "params": {
+      "duration": "Duration",
+      "delay": "Delay",
+      "easing": "Motion",
+      "distance": "Distance",
+      "fade": "Fade in too",
+      "zoom": "Zoom",
+      "stagger": "Time between cells"
+    },
+    "easings": {
+      "linear": "Linear",
+      "easeIn": "Ease in",
+      "easeOut": "Ease out",
+      "easeInOut": "Smooth",
+      "backOut": "Overshoot",
+      "bounceOut": "Bounce"
+    },
+    "props": {
+      "dx": "Offset X",
+      "dy": "Offset Y",
+      "scale": "Scale",
+      "rotation": "Rotation",
+      "opacity": "Opacity",
+      "reveal": "Text reveal",
+      "sweep": "Sweep"
+    },
+    "panel": {
+      "layerTitle": "Layer animation",
+      "add": "Add animation",
+      "choose": "Choose an animation",
+      "remove": "Remove animation",
+      "applied": "Animation added",
+      "openTimeline": "Open timeline",
+      "preview": "Preview",
+      "artboardTitle": "Animation and video",
+      "animatedCount": {
+        "one": "{count} animated layer",
+        "other": "{count} animated layers"
+      },
+      "noneYet": "Select a layer and add an animation, or animate the collage cells.",
+      "collage": "Collage cells one by one",
+      "collageDone": {
+        "one": "Animated {count} cell",
+        "other": "Animated {count} cells"
+      },
+      "exportVideo": "Export video"
+    },
+    "timeline": {
+      "label": "Animation timeline",
+      "play": "Play",
+      "pause": "Pause",
+      "toStart": "Back to start",
+      "duration": "Duration, s",
+      "fps": "Frames per second",
+      "loop": "Loop",
+      "carousel": "Carousel",
+      "carouselHint": "All artboards in sequence with a transition",
+      "transition": "Transition, ms",
+      "addKey": "Keyframe at the playhead",
+      "deleteKey": "Delete keyframe",
+      "keyframe": "Keyframe",
+      "time": "Time, ms",
+      "collapse": "Collapse timeline",
+      "scrub": "Playhead position",
+      "empty": "No animated layers. Select a layer and add an animation.",
+      "addFor": "Animate the selected layer",
+      "noSelection": "Select a layer on the canvas",
+      "keyframeOf": "Keyframe of {name} at {time}"
+    },
+    "export": {
+      "title": "Export video",
+      "format": "Format",
+      "formatHint": {
+        "mp4": "H.264, best for Reels, Shorts and LinkedIn",
+        "webm": "VP9, smaller file, good for the web",
+        "gif": "No sound, up to 640 px and 15 fps"
+      },
+      "size": "Size",
+      "sizes": {
+        "reels": "Reels / Shorts 9:16",
+        "linkedinSquare": "LinkedIn 1:1",
+        "linkedinWide": "LinkedIn 16:9",
+        "current": "Artboard size"
+      },
+      "fit": "Fit",
+      "fitContain": "Contain",
+      "fitCover": "Cover",
+      "fps": "FPS",
+      "source": "What to export",
+      "sourceCurrent": "Current artboard",
+      "sourceCarousel": "Carousel: all artboards ({count})",
+      "duration": "Duration",
+      "estimate": "Estimated size",
+      "upTo": "up to {size}",
+      "checking": "Checking browser support...",
+      "unsupported": "This browser cannot record video. Try GIF or another browser.",
+      "recorderNote": "Video encoding is not available, so recording runs in real time and takes as long as the video.",
+      "containerFallback": "MP4 is not available here, WebM will be saved.",
+      "gifCapped": "GIF is limited to {seconds} s.",
+      "noTimeline": "This artboard has no animation yet: the video will be static for {seconds} s.",
+      "preparing": "Preparing images...",
+      "progress": "Frame {done} of {total}",
+      "export": "Export",
+      "cancel": "Cancel",
+      "done": "Saved: {name}",
+      "failed": "Could not export the video",
+      "canceled": "Export canceled",
+      "audioDropped": "Music could not be added to the file",
+      "kb": "KB",
+      "mb": "MB"
+    },
+    "audio": {
+      "title": "Music",
+      "include": "Add music",
+      "pick": "Choose audio file",
+      "replace": "Replace",
+      "remove": "Remove music",
+      "volume": "Volume",
+      "fadeIn": "Fade in, ms",
+      "fadeOut": "Fade out, ms",
+      "offset": "Start in track, s",
+      "hint": "Your own file, it stays on this device. GIF has no sound.",
+      "added": "Music added",
+      "errors": {
+        "not-audio": "This is not an audio file",
+        "too-large": "The file is too large (50 MB max)",
+        "decode-failed": "The browser cannot open this audio file"
+      }
+    },
+    "units": {
+      "s": "s",
+      "ms": "ms"
+    }
+  }
+}

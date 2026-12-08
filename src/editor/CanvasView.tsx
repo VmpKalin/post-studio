@@ -3,6 +3,7 @@
  * (selection, handles, guides, safe zones, tool overlays), the in-place text editor and the zoom widget.
  */
 import { useEffect, useRef } from 'react';
+import { previewDocument } from '@/animation/previewHook';
 import { onAssetsChanged } from '@/core/assets';
 import { getArtboard } from '@/core/doc';
 import { useEditor } from '@/core/store';
@@ -44,6 +45,8 @@ export function CanvasView() {
   const inputApi = useRef<CanvasInputApi | null>(null);
   const showRulers = useEditor((s) => s.ui.showRulers);
   const toolId = useEditor((s) => s.activeToolId);
+  // Animation preview (Phase 5): while ui.previewTime is set, selection handles and tool overlays are hidden.
+  const previewing = useEditor((s) => s.ui.previewTime !== null);
 
   useCanvasInput(rootRef, inputApi);
 
@@ -111,7 +114,9 @@ export function CanvasView() {
       ctx.rect(panX, panY, w, h);
       ctx.clip();
       ctx.setTransform(1, 0, 0, 1, panX * dpr, panY * dpr);
-      const doc = withDraft(st.doc, cu.draft, ab.id);
+      const draftDoc = withDraft(st.doc, cu.draft, ab.id);
+      // Animation preview (Phase 5): draw the artboard at ui.previewTime (src/animation/previewHook.ts).
+      const doc = st.ui.previewTime === null ? draftDoc : previewDocument(draftDoc, ab.id, st.ui.previewTime);
       try {
         renderArtboard(ctx, doc, ab.id, {
           scale: zoom * dpr,
@@ -182,7 +187,8 @@ export function CanvasView() {
         s.activeArtboardId !== p.activeArtboardId ||
         s.renderTick !== p.renderTick ||
         s.viewport !== p.viewport ||
-        s.ui.theme !== p.ui.theme
+        s.ui.theme !== p.ui.theme ||
+        s.ui.previewTime !== p.ui.previewTime
       )
         requestRender();
     });
@@ -218,7 +224,7 @@ export function CanvasView() {
       role="application"
     >
       <canvas ref={canvasRef} className="ps-cv__canvas" />
-      <Overlay />
+      {!previewing && <Overlay />}
       <TextEditor />
       {showRulers && <Rulers />}
       <ZoomControl />
