@@ -6,6 +6,7 @@ import {
   ibanValid,
   looksLikeToken,
   luhnValid,
+  restoreOcrUnderscores,
   type OcrWord,
 } from './detectors';
 
@@ -162,5 +163,45 @@ describe('detectInWords', () => {
     const words = [word('Olena', 0), word('Kovalenko', 60)];
     expect(detectInWords(words)).toHaveLength(0);
     expect(detectInWords(words, { names: true })[0]!.kind).toBe('name');
+  });
+});
+
+describe('env lines with non-secret values', () => {
+  it('keeps an email in NAME=value an email, not a generic token', () => {
+    const line = 'ADMIN_EMAIL=olena.petrenko@example.com';
+    const found = findInText(line).map((m) => [m.kind, m.text]);
+    expect(found).toEqual([['email', 'olena.petrenko@example.com']]);
+  });
+
+  it('still flags a high-entropy value and leaves the variable name visible', () => {
+    const line = 'SESSION_SALT=Zx8Qp3Lr9Tn2Wv7Ks4Hd6Fm1';
+    const found = findInText(line);
+    expect(found).toHaveLength(1);
+    expect(found[0]!.kind).toBe('secret');
+    expect(found[0]!.text).toBe('Zx8Qp3Lr9Tn2Wv7Ks4Hd6Fm1');
+  });
+});
+
+describe('OCR underscore recovery', () => {
+  it('restores underscores in env names and key prefixes without changing length', () => {
+    const ocr = 'STRIPE SECRET KEY=sk live 51HxQ2bK8f7Zq9LmN3pRt';
+    const fixed = restoreOcrUnderscores(ocr);
+    expect(fixed).toBe('STRIPE_SECRET_KEY=sk_live_51HxQ2bK8f7Zq9LmN3pRt');
+    expect(fixed).toHaveLength(ocr.length);
+  });
+
+  it('finds the key in OCR words that lost their underscores', () => {
+    const parts = ['STRIPE', 'SECRET', 'KEY=sk', 'live', '51HxQ2bK8f7Zq9LmN3pRt'];
+    let x = 0;
+    const words = parts.map((text) => {
+      const w = { text, box: { x, y: 0, width: text.length * 10, height: 20 }, line: 1 };
+      x += text.length * 10 + 10;
+      return w;
+    });
+    const found = detectInWords(words);
+    expect(found.map((f) => f.kind)).toContain('secret');
+    const secret = found.find((f) => f.kind === 'secret')!;
+    // The box starts at the value, not at the variable name.
+    expect(secret.box.x).toBeGreaterThan(150);
   });
 });

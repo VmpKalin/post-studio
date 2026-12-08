@@ -219,11 +219,22 @@ export function findInText(s: string): TextMatch[] {
       return true;
     }),
   );
-  // Generic high-entropy tokens.
+  // Generic high-entropy tokens: lowest-confidence guess, so it never overrides a specific finding
+  // (an email inside NAME=value stays an email) and covers only the value of a NAME=value pair.
   const wordRe = /[^\s"'`]+/g;
+  const specific = [...all];
   for (let m = wordRe.exec(s); m; m = wordRe.exec(s)) {
-    if (!looksLikeToken(m[0]) || isPublicHash(m[0], s.slice(0, m.index))) continue;
-    all.push({ kind: 'secret', start: m.index, end: m.index + m[0].length, text: m[0], confidence: 0.7 });
+    let text = m[0];
+    let start = m.index;
+    const eq = /^[A-Za-z_][\w.-]*[=:]/.exec(text);
+    if (eq) {
+      text = text.slice(eq[0].length);
+      start += eq[0].length;
+    }
+    const end = start + text.length;
+    if (!text || specific.some((k) => start < k.end && k.start < end)) continue;
+    if (!looksLikeToken(text) || isPublicHash(text, s.slice(0, start))) continue;
+    all.push({ kind: 'secret', start, end, text, confidence: 0.7 });
   }
   return dedupe(all);
 }
@@ -297,6 +308,19 @@ function unionBox(boxes: Rect[]): Rect {
 }
 
 /**
+ * OCR often reads underscores in monospace text as spaces ("STRIPE SECRET KEY=sk live 51Hx").
+ * Put them back where the context is unambiguous, keeping the string length so offsets still map to words:
+ * - an UPPER_CASE variable name right before "=" or ":"
+ * - known key prefixes such as sk_live_, pk_test_, rk_live_, whsec_, xoxb-.
+ */
+export function restoreOcrUnderscores(line: string): string {
+  return line
+    .replace(/\b[A-Z][A-Z0-9]*(?: [A-Z0-9]+)+(?=\s?[=:])/g, (m) => m.replace(/ /g, '_'))
+    .replace(/\b(sk|pk|rk) (live|test) (?=[A-Za-z0-9]{8,})/g, '$1_$2_')
+    .replace(/\b(whsec|ghp|gho|ghs|github pat) (?=[A-Za-z0-9]{8,})/g, (m) => m.replace(/ /g, '_'));
+}
+
+/**
  * Join OCR words into lines, run detectors on each line, map character spans back to word boxes.
  * Boxes get a small padding so redaction fully covers glyphs.
  */
@@ -319,7 +343,7 @@ export function detectInWords(words: OcrWord[], opts: { names?: boolean; pad?: n
       spans.push({ start: text.length, end: text.length + w.text.length, word: w });
       text += w.text;
     }
-    const matches = [...findInText(text), ...(opts.names ? findNames(text) : [])];
+    const matches = [...findInText(restoreOcrUnderscores(text)), ...(opts.names ? findNames(text) : [])];
     for (const m of dedupe(matches)) {
       const hit = spans.filter((s) => s.start < m.end && m.start < s.end);
       if (!hit.length) continue;

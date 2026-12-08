@@ -94,7 +94,8 @@ async function cutout(req: Extract<SegmentRequest, { kind: 'cutout' }>): Promise
     }
     person = resizeMask(person, mw, mh, lw, lh);
     const coverage = maskCoverage(person);
-    if (coverage < 0.005) {
+    // Below about 3 percent of the frame there is no usable subject (stray fragments, objects, drawings).
+    if (coverage < 0.03) {
       post({ id, kind: 'error', code: 'no-subject', error: 'no subject found' });
       return;
     }
