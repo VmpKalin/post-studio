@@ -98,6 +98,7 @@ function EmptyState() {
         <button
           type="button"
           className="ps-btn ps-btn--primary ps-io-empty__pick"
+          data-testid="import-pick"
           onClick={() => openFilePicker()}
         >
           <Upload size={16} aria-hidden="true" />

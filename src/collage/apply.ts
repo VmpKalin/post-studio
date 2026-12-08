@@ -42,14 +42,26 @@ export function applyCollage(
 ): Id[] {
   const ab = getArtboard(d as PostDocument, artboardId);
   if (!ab) return [];
-  const old = ab.children.filter((id) => d.layers[id]?.role === COLLAGE_ROLE);
+  // Replace the previous collage and plain copies of the same photos (an imported photo becomes a cell).
+  const used = new Set(photos.map((p) => p.assetId));
+  const old = ab.children.filter((id) => {
+    const l = d.layers[id];
+    if (!l) return false;
+    if (l.role === COLLAGE_ROLE) return true;
+    return l.type === 'image' && !l.role && !l.locked && used.has(l.assetId);
+  });
   removeLayers(d, old);
   ab.background = style.background as Draft<Fill>;
   const polaroid = style.polaroid || candidate.generatorId === 'polaroid';
   const ids: Id[] = [];
   candidate.cells.forEach((cell, i) => {
     const p = photos[cell.photo]!;
-    const layer: ImageLayer = createImageLayer(artboardId, p.assetId, cell.rect, t('names.photoN', { n: cell.photo + 1 }));
+    const layer: ImageLayer = createImageLayer(
+      artboardId,
+      p.assetId,
+      cell.rect,
+      t('names.photoN', { n: cell.photo + 1 }),
+    );
     layer.role = COLLAGE_ROLE;
     layer.crop = polaroid
       ? { x: 0, y: 0, width: 1, height: 1 }

@@ -7,6 +7,7 @@
  * - balance:    visual balance (center of mass of cell areas near the canvas center, no tiny cells)
  * - saliency:   share of each photo's important region (focus) that stays visible after cropping
  * - coverage:   share of the canvas covered by cells (penalizes very loose layouts)
+ * Overlapping cells (scattered layouts) lose cropLoss and saliency in proportion to the hidden area.
  * - heroFit:    the suggested hero photo gets one of the biggest cells
  */
 import type { LayoutCandidate, LayoutInput } from '@/plugins/registry';
@@ -25,10 +26,10 @@ export interface ScoreBreakdown {
 
 export const WEIGHTS = {
   cropLoss: 0.3,
-  aspectFit: 0.15,
+  aspectFit: 0.1,
   balance: 0.2,
   saliency: 0.2,
-  coverage: 0.1,
+  coverage: 0.15,
   heroFit: 0.05,
 };
 
@@ -84,8 +85,17 @@ export function scoreLayout(c: LayoutCandidate, input: LayoutInput): ScoreBreakd
   const minRatio = Math.min(...areas) / mean; // 1 = all equal
   const balance = Math.max(0, 1 - off) * 0.6 + Math.min(1, minRatio / 0.35) * 0.4;
 
-  // Coverage: union area approximated by sum (cells do not overlap except polaroid).
-  const coverage = Math.min(1, totalArea / (W * H));
+  // Overlap (scattered layouts): hidden area is lost photo content and does not cover the canvas.
+  let overlap = 0;
+  for (let i = 0; i < cells.length; i++)
+    for (let j = i + 1; j < cells.length; j++) overlap += intersectArea(cells[i]!.rect, cells[j]!.rect);
+  const hidden = Math.min(1, overlap / totalArea);
+  crop *= 1 - hidden;
+  sal *= 1 - hidden * 0.5;
+
+  // Coverage: union area approximated by the sum minus pairwise overlaps.
+  // Normalized so a typical padded grid (about 85 percent) scores 1, and squared so empty space costs more.
+  const coverage = Math.min(1, Math.max(0, totalArea - overlap) / (W * H) / 0.85) ** 2;
 
   let heroFit = 1;
   if (input.hero !== undefined) {

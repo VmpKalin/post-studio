@@ -189,3 +189,43 @@ describe('linearPartition', () => {
     ]);
   });
 });
+
+describe('overlap penalty', () => {
+  it('scores overlapping cells lower than the same cells side by side', () => {
+    const input: LayoutInput = {
+      photos: [photo(1000, 1000, 0), photo(1000, 1000, 1)],
+      width: 1000,
+      height: 500,
+      gap: 0,
+      padding: 0,
+      seed: 1,
+    };
+    const apart: LayoutCandidate = {
+      generatorId: 't',
+      cells: [
+        { photo: 0, rect: { x: 0, y: 0, width: 500, height: 500 } },
+        { photo: 1, rect: { x: 500, y: 0, width: 500, height: 500 } },
+      ],
+    };
+    const stacked: LayoutCandidate = {
+      generatorId: 't',
+      cells: [
+        { photo: 0, rect: { x: 0, y: 0, width: 500, height: 500 } },
+        { photo: 1, rect: { x: 250, y: 0, width: 500, height: 500 } },
+      ],
+    };
+    expect(scoreLayout(stacked, input).total).toBeLessThan(scoreLayout(apart, input).total - 0.1);
+  });
+
+  it('does not rank scattered polaroids first for a mixed set of 5 photos', () => {
+    const input: LayoutInput = {
+      photos: mixedPhotos(5),
+      width: 1080,
+      height: 1350,
+      gap: 16,
+      padding: 32,
+      seed: 1,
+    };
+    expect(suggestLayouts(input, 6)[0]!.generatorId).not.toBe('polaroid');
+  });
+});

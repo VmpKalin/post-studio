@@ -86,6 +86,7 @@ export function FramePanel() {
             key={p.id}
             type="button"
             className={`ps-feat-frame__preset ps-feat-frame__preset--${p.id}`}
+            data-testid={`frame-preset-${p.id}`}
             onClick={() => update(p.patch, true)}
           >
             <span className="ps-feat-frame__swatch" aria-hidden="true" />

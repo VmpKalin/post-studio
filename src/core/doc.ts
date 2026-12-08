@@ -95,7 +95,12 @@ function base<T extends Layer['type']>(
   };
 }
 
-export function createImageLayer(artboardId: Id, assetId: Id, rect: Rect, name = t('names.image')): ImageLayer {
+export function createImageLayer(
+  artboardId: Id,
+  assetId: Id,
+  rect: Rect,
+  name = t('names.image'),
+): ImageLayer {
   return {
     ...base('image', artboardId, rect, name),
     assetId,
@@ -167,18 +172,18 @@ export function createStickerLayer(artboardId: Id, iconId: string, rect: Rect): 
   };
 }
 
-export function createGroupLayer(artboardId: Id, children: Id[], rect: Rect, name = t('names.group')): GroupLayer {
+export function createGroupLayer(
+  artboardId: Id,
+  children: Id[],
+  rect: Rect,
+  name = t('names.group'),
+): GroupLayer {
   return { ...base('group', artboardId, rect, name), children };
 }
 
 export function createEffectLayer(artboardId: Id, kind: EffectLayer['kind'], rect: Rect): EffectLayer {
   return {
-    ...base(
-      'effect',
-      artboardId,
-      rect,
-      t(`names.effect.${kind}`),
-    ),
+    ...base('effect', artboardId, rect, t(`names.effect.${kind}`)),
     kind,
     amount: kind === 'blur' ? 16 : 14,
     color: '#111111',
@@ -188,7 +193,13 @@ export function createEffectLayer(artboardId: Id, kind: EffectLayer['kind'], rec
 }
 
 export function createMaskLayer(artboardId: Id, shape: MaskLayer['shape'], rect: Rect): MaskLayer {
-  return { ...base('mask', artboardId, rect, t('names.mask')), shape, cornerRadius: 0, points: [], invert: false };
+  return {
+    ...base('mask', artboardId, rect, t('names.mask')),
+    shape,
+    cornerRadius: 0,
+    points: [],
+    invert: false,
+  };
 }
 
 /* ---------- Tree helpers (pure, work on drafts too) ---------- */

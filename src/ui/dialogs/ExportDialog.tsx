@@ -171,6 +171,7 @@ export default function ExportDialog() {
             type="button"
             className="ps-btn ps-btn--primary"
             data-autofocus
+            data-testid="export-download"
             onClick={() => void download()}
             disabled={!!busy}
           >
@@ -266,6 +267,7 @@ export default function ExportDialog() {
                   type="radio"
                   name="ps-io-which"
                   checked={which === 'all'}
+                  data-testid="export-which-all"
                   onChange={() => update({ which: 'all' })}
                 />
                 {t('io.export.all', { count: doc.artboards.length })}
