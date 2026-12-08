@@ -121,7 +121,27 @@ registerTool(tool: EditorTool)                 // canvas tools: select, hand, cr
 registerFeature(feature: SmartFeature)         // one-shot features: frame, auto-enhance, auto-redact, palette, ...
 registerLayoutGenerator(gen: LayoutGenerator)  // collage engine (Phase 2)
 registerTemplate(tpl: TemplateDef)             // Phase 6
+registerDialog({ id, Component })              // modal opened with setUi({ dialog: id })
+registerMenuItem({ id, labelKey, section, run })   // top bar "Smart actions" menu: create / smart / ai / motion
+registerBottomPanel({ id, Component })         // docked above the artboard strip (animation timeline)
+registerDocInitializer(doc => doc)             // first launch and "new project" (brand kit defaults)
 ```
+
+`SmartFeature.placement` decides where a panel appears: `artboard` (nothing selected), `image` / `text` (exactly one layer of that type selected), `global` (no panel: menu items, dialogs, shortcuts). Helper tools that a feature activates (for example the redaction assistant overlay) register with `hidden: true` and stay out of the tool rail.
+
+Each module has one entry point `src/features/<module>/index.ts` with a `register<Module>()` function called from `src/features/index.ts`. Entry points import only icons, `React.lazy` panels and small definition objects; heavy code (ML runtimes, SDKs, encoders) loads with dynamic `import()` on first use.
+
+### ML models
+
+`src/smart/ml/models.ts` is the single gate for model downloads: `ensureModelConsent(spec)` shows the name, purpose and download size once per model, `fetchModelFile(url)` streams it into the Cache API (offline after first use; the service worker runtime cache covers production too). Models and wasm runtimes come from official CDNs straight into the browser; images are processed on the device and never uploaded.
+
+### AI (bring your own key)
+
+Keys live only in this browser's localStorage, with a delete button. Requests go straight from the browser to the provider (Anthropic SDK with browser mode, or an OpenAI-compatible endpoint that allows CORS). Every request that includes images or text first shows exactly what will be sent and waits for confirmation.
+
+### Animation
+
+Animation is data on layers (`LayerBase.anim`: keyframes with values relative to the static layer) and artboards (`Artboard.timeline`). `animateDocument(doc, artboardId, t)` derives a plain document for time `t`, which the unchanged renderer draws; the canvas uses it while `ui.previewTime` is set, and the video exporter renders frames the same way.
 
 Each tool lives in `src/tools/<id>/` and exports a definition object (`id`, label key, icon, shortcut, pointer handlers, optional overlay and options panel). The core never imports a specific tool; `src/tools/index.ts` registers the built-in set. Adding a tool = one folder + one line in that index.
 
@@ -146,7 +166,7 @@ Service worker precaches the app shell, lazy chunks and fonts. Model files (Phas
 
 ## i18n
 
-`src/i18n/` - `t(key, params)` with nested JSON dictionaries. Ukrainian (`uk.json`) is the default and the source of truth. English: add `en.json` with the same keys.
+`src/i18n/` - `t(key, params)` with nested JSON dictionaries. Ukrainian (`uk.json`) is the default and the source of truth; `en.json` mirrors it and loads lazily. Plurals use `Intl.PluralRules` (`one` / `few` / `many` / `other`). During parallel work a module may keep strings in `src/i18n/parts/<module>.json` and `<module>.en.json`; they are deep-merged at runtime and folded into the locale files at integration.
 
 ## Directory map
 
@@ -157,7 +177,12 @@ src/
   imaging/     pixel ops (adjustments, blur, pixelate), worker + RPC
   editor/      canvas view, viewport, interaction (selection, transform, snapping)
   tools/       one folder per tool
-  features/    one folder per smart feature (frame, ...)
+  features/    one folder per feature module (frame, collage, autoredact, imagetools, ai, animation, templates)
+  collage/     layout generators, scoring, apply
+  smart/       on-device analysis: detectors, color, ML model loader and models
+  ai/          provider clients, prompts, key storage (Phase 4)
+  animation/   keyframe evaluation, presets, video export (Phase 5)
+  templates/   template library, brand kit, highlighter (Phase 6)
   ui/          React panels and dialogs
   persistence/ IndexedDB, autosave, .poststudio archive
   export/      export pipeline
