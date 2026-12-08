@@ -23,12 +23,39 @@ Phase 1 (editor core):
 - Export PNG, JPEG, WebP with quality and live file size, copy to clipboard, all artboards as zip.
 - Projects in IndexedDB with autosave, thumbnails, duplicate, delete, and `.poststudio` file import / export.
 
-Phase 2 (collage engine, in progress):
+Phase 2 (collage engine):
 
 - Seven layout generators (grid, masonry, justified rows, mosaic, hero, film strip, scattered polaroids) for 2 to 20 photos.
 - Layouts are scored for crop loss, aspect fit, balance, saliency, coverage and overlap; the panel shows the 6 best distinct variants.
 - Smart crop around the detected focus area, hero suggestion, lock a photo in place, swap photos by drag, gap / padding / radius / background.
 - Carousel mode (cover, photo slides, call-to-action slide) and panorama carousel (one wide image split across slides).
+
+- Faces (on-device model, after your consent) keep people inside cells and help pick the hero photo.
+
+Phase 3 (smart features, on-device ML):
+
+- Auto-redact assistant (Shift+K): OCR in Ukrainian and English plus detectors for emails, phones, API keys and tokens, `.env` secrets, IBANs, cards, URL tokens, IPs, names and faces. Suggestions appear as boxes you accept or reject one by one or all at once.
+- Background removal for a photo (Shift+B), reversible. Auto-enhance (Shift+E). Palette of 5 colors with gradients, WCAG contrast check for every text layer with a one-click fix. Calm-region title placement. 2x upscale with improved scaling (not AI) when an export would be blurry (Shift+U).
+- Models load only when you use a feature, after showing their size, and then work offline.
+
+Phase 4 (AI with your own key):
+
+- Settings (Cmd/Ctrl+,): Anthropic key and/or an OpenAI-compatible endpoint, stored only in this browser, with "Delete key". Requests go straight to the provider.
+- Before every request you see the exact images and text that will be sent.
+- Caption assistant (Cmd/Ctrl+J): 3 hook titles, post text per platform and tone, hashtags, in Ukrainian or simple English, no emoji. Title fitter, alt text, and "Make a post from these photos" (Shift+Cmd/Ctrl+J).
+- Experimental local model on WebGPU for titles and hashtags without a key.
+
+Phase 5 (animation and video):
+
+- Timeline (Shift+T) with keyframes for position, scale, rotation and opacity; play with Shift+Space.
+- Presets: fade, slide from each side, pop, Ken Burns, typewriter, word by word, counter, highlight sweep, collage cells one by one, carousel auto-slide.
+- Export MP4 (H.264 via WebCodecs), WebM, GIF (Shift+Cmd/Ctrl+E) with Reels/Shorts and LinkedIn presets, size estimate and optional music with fades.
+
+Phase 6 (templates and brand kit):
+
+- Brand kit (Shift+Cmd/Ctrl+K): handle, logo, fonts, palette, frame style; applied to every new post.
+- 9 built-in templates (Shift+Cmd/Ctrl+T): screenshot with title, event collage, quote card, code snippet card with syntax highlighting, before / after, stat card, meetup announcement, carousel of tips, YouTube thumbnail with cut-out.
+- Save any design as your own template with text and photo slots. Batch mode (Shift+Cmd/Ctrl+B): one template, many photos, one zip.
 
 Status and next steps per phase: [CHANGELOG.md](CHANGELOG.md) and [docs/PLAN.md](docs/PLAN.md).
 
@@ -108,7 +135,7 @@ Pointer handlers get artboard coordinates and a `ToolContext` (hit testing, coor
 
 Create `src/features/<id>/` exporting a `SmartFeature` with a `Panel` or `run`, register it in `src/features/index.ts`. Lazy-load heavy code and models inside `run` or the panel (`import()`), and set `downloadBytes` so the UI can show the size before the first download.
 
-### Add a template (Phase 6)
+### Add a template
 
 Templates are `TemplateDef` objects registered with `registerTemplate`; `build()` adds layers with `role` slots (`photo-slot`, `title-slot`, ...) so "new from template" only asks for the content.
 

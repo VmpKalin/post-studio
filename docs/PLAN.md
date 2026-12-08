@@ -26,7 +26,7 @@ Status: done. Deploy workflow is ready; the GitHub repository is not created yet
 
 ## Phase 2: Collage engine
 
-Status: generators, scoring, panel, carousel and panorama done; layout golden in E2E. Remaining: face detection model for smart crop (MediaPipe, lazy), golden tests per generator.
+Status: done (generators, scoring, panel, face-aware smart crop, carousel, panorama, golden layouts).
 
 - Layout generators: grid, justified rows, hero + thumbs, BSP mosaic, masonry, scattered polaroid, filmstrip / before-after.
 - Scoring (crop loss, aspect match, balance, saliency containment), top 6 distinct variants.
@@ -37,21 +37,27 @@ Status: generators, scoring, panel, carousel and panorama done; layout golden in
 
 ## Phase 3: Smart features (in-browser ML)
 
-Status: detectors (email, phone, secrets, IBAN, card numbers, tokens, IP, names), palette, WCAG contrast and auto-enhance cores are written and unit tested; UI, OCR, faces, background removal, calm region and upscale are not started.
+Status: done. Background removal quality on real portraits still needs a manual check.
 
 - Auto-redact assistant (OCR + regex detectors + faces), accept/reject suggestions.
 - Background removal, auto-enhance, palette + WCAG contrast, calm-region title placement, optional 2x upscale.
 
 ## Phase 4: AI text and vision (BYO key)
 
+Status: done. Verified with a mocked provider; a real call with your key is the remaining manual check.
+
 - Key settings (local storage only, delete button), send preview.
 - Caption assistant, title fitter, alt text, "make a post from these photos", optional WebGPU local LLM.
 
 ## Phase 5: Animation and video
 
+Status: done. MP4 depends on the browser having an H.264 encoder (Chrome, Edge, Safari); otherwise WebM.
+
 - Per-artboard timeline, keyframes, presets, preview.
 - MP4 via WebCodecs + mediabunny, WebM fallback, GIF, audio track.
 
 ## Phase 6: Templates and brand kit
+
+Status: done.
 
 - Brand kit, built-in templates, user templates with slots, batch mode.
