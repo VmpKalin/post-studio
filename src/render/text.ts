@@ -6,6 +6,7 @@ import { canvasFont, ensureFont } from '@/core/fonts';
 import type { TextLayer } from '@/core/types';
 import { clampRadius, roundedRectPath } from './geometry';
 import { applyShadow, clearShadow } from './paint';
+import { rangeRuns, resolveSpans, spansChangeFont, type LineRun, type ResolvedSpan } from './textSpans';
 import type { Ctx2D, RenderContext } from './types';
 
 /** Width in px of `text` drawn with canvas font shorthand `font` (no letter spacing). */
@@ -24,6 +25,12 @@ export interface TextLayout {
   fontSize: number;
   /** Canvas font shorthand at the effective size. */
   font: string;
+  /** Offset of each line in `text` (the normalized text: uppercase applied, CRLF -> LF). */
+  lineStarts?: number[];
+  /** The normalized text the lines were cut from. */
+  text?: string;
+  /** Layer spans mapped onto `text` (absent when the layer has no usable spans). */
+  spans?: ResolvedSpan[];
 }
 
 export const MIN_AUTOFIT_SIZE = 8;
@@ -151,53 +158,71 @@ const charCount = (s: string): number => {
 interface WrapResult {
   lines: string[];
   widths: number[];
+  /** Offset of each line in the wrapped text. */
+  starts: number[];
   /** A word had to be broken across lines. */
   broke: boolean;
 }
 
-/** Greedy word wrap; words wider than maxWidth are broken by characters. */
-function wrap(text: string, maxWidth: number, widthOf: (s: string) => number): WrapResult {
+/**
+ * Greedy word wrap; words wider than maxWidth are broken by characters. Every line is a substring of
+ * `text` (one space is dropped at each soft break), so widths are measured over offset ranges.
+ */
+function wrap(text: string, maxWidth: number, widthOf: (from: number, to: number) => number): WrapResult {
   const lines: string[] = [];
   const widths: number[] = [];
+  const starts: number[] = [];
   let broke = false;
   const limit = maxWidth > 0 ? maxWidth + 0.01 : Infinity;
-  const push = (s: string) => {
-    lines.push(s);
-    widths.push(widthOf(s));
+  const push = (from: number, to: number) => {
+    lines.push(text.slice(from, to));
+    widths.push(widthOf(from, to));
+    starts.push(from);
   };
+  let paraStart = 0;
   for (const para of text.split('\n')) {
     const words = para.split(' ');
-    let line = '';
+    let lineStart = paraStart;
+    let lineEnd = paraStart;
     let hasLine = false;
+    let pos = paraStart;
     for (const word of words) {
+      const wStart = pos;
+      const wEnd = pos + word.length;
+      pos = wEnd + 1;
       if (hasLine) {
-        const cand = line + ' ' + word;
-        if (widthOf(cand) <= limit) {
-          line = cand;
+        if (widthOf(lineStart, wEnd) <= limit) {
+          lineEnd = wEnd;
           continue;
         }
-        push(line);
+        push(lineStart, lineEnd);
       }
-      if (widthOf(word) <= limit) {
-        line = word;
+      if (widthOf(wStart, wEnd) <= limit) {
+        lineStart = wStart;
+        lineEnd = wEnd;
         hasLine = true;
         continue;
       }
       // Break a long word into pieces that fit (at least one character per line).
       broke = true;
-      let acc = '';
+      let accStart = wStart;
+      let off = wStart;
       for (const ch of word) {
-        if (acc && widthOf(acc + ch) > limit) {
-          push(acc);
-          acc = ch;
-        } else acc += ch;
+        const next = off + ch.length;
+        if (off > accStart && widthOf(accStart, next) > limit) {
+          push(accStart, off);
+          accStart = off;
+        }
+        off = next;
       }
-      line = acc;
+      lineStart = accStart;
+      lineEnd = wEnd;
       hasLine = true;
     }
-    push(line);
+    push(lineStart, lineEnd);
+    paraStart += para.length + 1;
   }
-  return { lines, widths, broke };
+  return { lines, widths, starts, broke };
 }
 
 function layoutAt(
@@ -205,11 +230,31 @@ function layoutAt(
   text: string,
   size: number,
   measure: MeasureFn,
+  spans: ResolvedSpan[] | null,
 ): TextLayout & { broke: boolean } {
   const font = canvasFont(layer.fontFamily, size, layer.fontWeight, layer.italic);
   const ls = layer.letterSpacing;
-  const widthOf = (s: string) => (s ? measure(s, font) + (ls ? ls * (charCount(s) - 1) : 0) : 0);
-  const { lines, widths, broke } = wrap(text, layer.transform.width, widthOf);
+  let widthOf: (from: number, to: number) => number;
+  if (spans && spansChangeFont(spans, layer.fontWeight, layer.italic)) {
+    // Runs with another weight / style are measured with their own font.
+    const base = { fontWeight: layer.fontWeight, italic: layer.italic };
+    widthOf = (from, to) => {
+      if (to <= from) return 0;
+      let w = 0;
+      let n = 0;
+      for (const run of mergeFontRuns(rangeRuns(text, from, to, spans, base))) {
+        w += measure(run.text, canvasFont(layer.fontFamily, size, run.fontWeight, run.italic));
+        n += charCount(run.text);
+      }
+      return w + (ls ? ls * (n - 1) : 0);
+    };
+  } else {
+    widthOf = (from, to) => {
+      const s = text.slice(from, to);
+      return s ? measure(s, font) + (ls ? ls * (charCount(s) - 1) : 0) : 0;
+    };
+  }
+  const { lines, widths, starts, broke } = wrap(text, layer.transform.width, widthOf);
   const lineHeightPx = size * layer.lineHeight;
   let width = 0;
   for (const w of widths) if (w > width) width = w;
@@ -221,8 +266,23 @@ function layoutAt(
     height: lines.length * lineHeightPx,
     fontSize: size,
     font,
+    lineStarts: starts,
+    text,
+    ...(spans ? { spans } : {}),
     broke,
   };
+}
+
+/** Merge adjacent runs that share a font (weight + italic), whatever their colors. */
+function mergeFontRuns(runs: LineRun[]): LineRun[] {
+  const out: LineRun[] = [];
+  for (const r of runs) {
+    const last = out[out.length - 1];
+    if (last && last.fontWeight === r.fontWeight && last.italic === r.italic) {
+      out[out.length - 1] = { ...last, end: r.end, text: last.text + r.text };
+    } else out.push(r);
+  }
+  return out;
 }
 
 /**
@@ -248,8 +308,15 @@ export function layoutText(layer: TextLayer, measure?: Ctx2D | MeasureFn): TextL
   } else m = ctxMeasure(measure);
 
   const text = (layer.uppercase ? layer.text.toUpperCase() : layer.text).replace(/\r\n?/g, '\n');
+  const spans = layer.spans?.length
+    ? resolveSpans(layer.text, layer.spans, text, {
+        uppercase: layer.uppercase,
+        fontWeight: layer.fontWeight,
+        italic: layer.italic,
+      })
+    : null;
   const maxSize = Math.max(0.5, layer.fontSize);
-  let result = layoutAt(layer, text, maxSize, m);
+  let result = layoutAt(layer, text, maxSize, m, spans);
   if (layer.autoFit && layer.transform.height > 0) {
     const boxH = layer.transform.height;
     const fits = (r: { height: number; broke: boolean }) => r.height <= boxH + 0.01 && !r.broke;
@@ -258,13 +325,13 @@ export function layoutText(layer: TextLayer, measure?: Ctx2D | MeasureFn): TextL
       let lo = minSize;
       let hi = maxSize;
       let best: (TextLayout & { broke: boolean }) | null = null;
-      const atMin = layoutAt(layer, text, lo, m);
+      const atMin = layoutAt(layer, text, lo, m, spans);
       if (fits(atMin)) {
         best = atMin;
         // Binary search the largest fitting size to ~0.25 px.
         for (let i = 0; i < 12 && hi - lo > 0.25; i++) {
           const mid = (lo + hi) / 2;
-          const r = layoutAt(layer, text, mid, m);
+          const r = layoutAt(layer, text, mid, m, spans);
           if (fits(r)) {
             best = r;
             lo = mid;
@@ -282,6 +349,9 @@ export function layoutText(layer: TextLayer, measure?: Ctx2D | MeasureFn): TextL
     height: result.height,
     fontSize: result.fontSize,
     font: result.font,
+    lineStarts: result.lineStarts,
+    text: result.text,
+    ...(result.spans ? { spans: result.spans } : {}),
   };
   if (!measure) layoutCache.set(layer, out);
   return out;
@@ -332,6 +402,53 @@ function drawLine(
   }
 }
 
+/** A piece of a line to draw: text, x offset from the line start, font and color (null = layer color). */
+interface Piece {
+  text: string;
+  x: number;
+  font: string;
+  color: string | null;
+}
+
+/**
+ * Pieces of a span-styled line. x positions come from prefix measurement inside each font run, so a
+ * color-only line lands exactly where the plain line would (same widths as layout).
+ */
+function linePieces(l: TextLayer, lay: TextLayout, i: number, spans: ResolvedSpan[]): Piece[] {
+  const text = lay.text ?? '';
+  const start = lay.lineStarts?.[i] ?? 0;
+  const line = lay.lines[i] ?? '';
+  const ls = l.letterSpacing;
+  const runs = rangeRuns(text, start, start + line.length, spans, {
+    fontWeight: l.fontWeight,
+    italic: l.italic,
+  });
+  const pieces: Piece[] = [];
+  let groupX = 0;
+  let k = 0;
+  while (k < runs.length) {
+    // A font group: consecutive runs sharing weight and style.
+    const first = runs[k]!;
+    let j = k;
+    let groupText = '';
+    while (j < runs.length && runs[j]!.fontWeight === first.fontWeight && runs[j]!.italic === first.italic) {
+      groupText += runs[j]!.text;
+      j++;
+    }
+    const font = canvasFont(l.fontFamily, lay.fontSize, first.fontWeight, first.italic);
+    let prefix = '';
+    for (let r = k; r < j; r++) {
+      const run = runs[r]!;
+      const px = prefix ? defaultMeasure(prefix, font) + ls * charCount(prefix) : 0;
+      pieces.push({ text: run.text, x: groupX + px, font, color: run.color });
+      prefix += run.text;
+    }
+    groupX += defaultMeasure(groupText, font) + ls * charCount(groupText);
+    k = j;
+  }
+  return pieces;
+}
+
 /** Draw a text layer in its local box (transform already applied). */
 export function drawTextLayer(ctx: Ctx2D, l: TextLayer, rc: RenderContext): void {
   fontReady(l.fontFamily, l.fontWeight, l.italic, rc.opts.onAsyncReady);
@@ -340,6 +457,32 @@ export function drawTextLayer(ctx: Ctx2D, l: TextLayer, rc: RenderContext): void
   const lh = lay.lineHeightPx;
   const ls = l.letterSpacing;
   const native = supportsLetterSpacing(ctx);
+  const spans = lay.spans;
+  if (spans) {
+    for (const sp of spans)
+      if (sp.fontWeight !== l.fontWeight || sp.italic !== l.italic)
+        fontReady(l.fontFamily, sp.fontWeight, sp.italic, rc.opts.onAsyncReady);
+  }
+  const pieces = spans ? lay.lines.map((_, i) => linePieces(l, lay, i, spans)) : null;
+  /** Draw every line, plain or as styled pieces. */
+  const drawAll = (stroke: boolean) => {
+    lay.lines.forEach((line, i) => {
+      if (!line) return;
+      const x = lineLeft(l, lay.lineWidths[i]!);
+      const y = top + i * lh + lh / 2;
+      const ps = pieces?.[i];
+      if (!ps) {
+        drawLine(ctx, line, x, y, ls, native, stroke);
+        return;
+      }
+      for (const p of ps) {
+        if (ctx.font !== p.font) ctx.font = p.font;
+        if (!stroke) ctx.fillStyle = p.color ?? l.color;
+        drawLine(ctx, p.text, x + p.x, y, ls, native, stroke);
+      }
+      ctx.font = lay.font;
+    });
+  };
 
   ctx.font = lay.font;
   ctx.textAlign = 'left';
@@ -379,16 +522,12 @@ export function drawTextLayer(ctx: Ctx2D, l: TextLayer, rc: RenderContext): void
     ctx.lineWidth = l.outline.width * 2;
     ctx.lineJoin = 'round';
     ctx.miterLimit = 2;
-    lay.lines.forEach((line, i) => {
-      if (line) drawLine(ctx, line, lineLeft(l, lay.lineWidths[i]!), top + i * lh + lh / 2, ls, native, true);
-    });
+    drawAll(true);
     ctx.restore();
   }
 
   if (shadowOn && !l.pill.enabled && !outline) applyShadow(ctx, l.shadow, rc.ds);
   else clearShadow(ctx);
   ctx.fillStyle = l.color;
-  lay.lines.forEach((line, i) => {
-    if (line) drawLine(ctx, line, lineLeft(l, lay.lineWidths[i]!), top + i * lh + lh / 2, ls, native, false);
-  });
+  drawAll(false);
 }

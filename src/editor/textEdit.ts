@@ -7,6 +7,7 @@ import type { Id, TextLayer } from '@/core/types';
 import { t } from '@/i18n';
 import { canvasUi, setCanvasUi } from './canvasStore';
 import { layoutText } from '@/render/text';
+import { shiftSpans } from '@/render/textSpans';
 
 /** Start editing a new (not yet added) text layer. */
 export function beginNewText(layer: TextLayer, thenSelect = true): void {
@@ -75,9 +76,13 @@ export function commitTextEdit(): void {
     }
     if (text === cur.text) return;
     const autoName = cur.name === cur.text.trim().slice(0, 24) || cur.name === t('names.text');
-    const next = { ...cur, text };
+    // Color runs (code highlighting) follow the edit: spans after the change shift, a span around it grows.
+    const spans = cur.spans?.length ? shiftSpans(cur.spans, cur.text, text) : undefined;
+    const patch: Partial<TextLayer> = spans ? { text, spans } : { text };
+    if (autoName) patch.name = text.trim().slice(0, 24);
+    const next = { ...cur, ...patch };
     s.apply(t('editor.history.editText'), (d) => {
-      updateLayer<TextLayer>(d, cur.id, autoName ? { text, name: text.trim().slice(0, 24) } : { text });
+      updateLayer<TextLayer>(d, cur.id, patch);
       const l = d.layers[cur.id];
       if (l && l.type === 'text' && !l.autoFit) l.transform.height = fittedHeight(next);
     });
