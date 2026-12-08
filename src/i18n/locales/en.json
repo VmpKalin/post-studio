@@ -1,0 +1,15 @@
+{
+  "app": {
+    "name": "PostStudio",
+    "untitled": "Untitled",
+    "undo": "Undo",
+    "redo": "Redo",
+    "export": "Export",
+    "projects": "Projects",
+    "settings": "Settings",
+    "shortcuts": "Keyboard shortcuts",
+    "themeLight": "Light theme",
+    "themeDark": "Dark theme",
+    "language": "Language"
+  }
+}

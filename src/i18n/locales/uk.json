@@ -1,0 +1,49 @@
+{
+  "app": {
+    "name": "PostStudio",
+    "untitled": "Без назви",
+    "undo": "Скасувати",
+    "redo": "Повторити",
+    "export": "Експорт",
+    "projects": "Проєкти",
+    "settings": "Налаштування",
+    "shortcuts": "Гарячі клавіші",
+    "themeLight": "Світла тема",
+    "themeDark": "Темна тема",
+    "language": "Мова"
+  },
+  "empty": {
+    "title": "Перетягніть фото сюди",
+    "hint": "Або вставте з буфера (Cmd+V), або виберіть файли. Можна кілька одразу.",
+    "pick": "Вибрати файли"
+  },
+  "formats": {
+    "igSquare": "Instagram 1:1",
+    "igPortrait": "Instagram 4:5",
+    "igStory": "Stories / Reels 9:16",
+    "liLandscape": "LinkedIn 1.91:1",
+    "liPortrait": "LinkedIn 4:5",
+    "liSquare": "LinkedIn 1:1",
+    "ytThumb": "YouTube обкладинка 16:9",
+    "tgPost": "Telegram 16:9",
+    "tgSquare": "Telegram 1:1",
+    "threadsPortrait": "Threads 4:5",
+    "threadsSquare": "Threads 1:1",
+    "custom": "Власний розмір"
+  },
+  "safeZones": {
+    "top": "Зона профілю",
+    "bottom": "Зона підпису та кнопок",
+    "side": "Зона іконок"
+  },
+  "crop": {
+    "free": "Вільно",
+    "original": "Оригінал",
+    "square": "1:1",
+    "r4x5": "4:5",
+    "r9x16": "9:16",
+    "r16x9": "16:9",
+    "r191x1": "1.91:1",
+    "r3x2": "3:2"
+  }
+}

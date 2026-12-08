@@ -1,0 +1,291 @@
+/* Design tokens and app shell layout. Module styles live next to their components. */
+:root {
+  --font-ui: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --topbar-h: 52px;
+  --toolbar-w: 56px;
+  --sidebar-w: 300px;
+  --strip-h: 96px;
+  --fs-xs: 11px;
+  --fs-s: 12px;
+  --fs-m: 13px;
+  --fs-l: 15px;
+  --transition: 120ms ease;
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f5f7;
+  --bg-canvas: #e9ebef;
+  --panel: #ffffff;
+  --panel-2: #f7f8fa;
+  --border: #e2e5ea;
+  --border-strong: #cfd4dc;
+  --text: #15171c;
+  --text-2: #5b6270;
+  --text-3: #8a91a0;
+  --accent: #2f6df6;
+  --accent-2: #e8efff;
+  --accent-text: #ffffff;
+  --danger: #d83a3a;
+  --danger-2: #fdecec;
+  --success: #1f9d55;
+  --warning: #c27a00;
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+  --shadow-2: 0 8px 24px rgba(16, 24, 40, 0.14);
+  --checker: #e3e6eb;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111317;
+  --bg-canvas: #0b0c0f;
+  --panel: #191c21;
+  --panel-2: #20242a;
+  --border: #2a2f37;
+  --border-strong: #3a414c;
+  --text: #eceef2;
+  --text-2: #a3aab6;
+  --text-3: #707886;
+  --accent: #5b8cff;
+  --accent-2: #1e2a44;
+  --accent-text: #ffffff;
+  --danger: #ff6b6b;
+  --danger-2: #3a1e22;
+  --success: #3ccf7f;
+  --warning: #f0a830;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --checker: #1b1e23;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: var(--fs-m);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ---------- Shell ---------- */
+.ps-app {
+  display: grid;
+  grid-template-columns: var(--toolbar-w) 1fr var(--sidebar-w);
+  grid-template-rows: var(--topbar-h) 1fr auto;
+  grid-template-areas:
+    'top top top'
+    'tools canvas side'
+    'tools strip side';
+  height: 100%;
+  overflow: hidden;
+}
+
+.ps-top {
+  grid-area: top;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  min-width: 0;
+}
+
+.ps-tools {
+  grid-area: tools;
+  border-right: 1px solid var(--border);
+  background: var(--panel);
+  overflow-y: auto;
+}
+
+.ps-canvas {
+  grid-area: canvas;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg-canvas);
+  overflow: hidden;
+}
+
+.ps-strip {
+  grid-area: strip;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  min-width: 0;
+}
+
+.ps-side {
+  grid-area: side;
+  border-left: 1px solid var(--border);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .ps-app {
+    grid-template-columns: 1fr;
+    grid-template-rows: var(--topbar-h) 1fr auto auto minmax(0, 38vh);
+    grid-template-areas: 'top' 'canvas' 'strip' 'tools' 'side';
+  }
+  .ps-tools {
+    border-right: 0;
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .ps-side {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* ---------- Shared controls (used by all modules) ---------- */
+.ps-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--transition),
+    border-color var(--transition);
+}
+.ps-btn:hover {
+  background: var(--panel-2);
+  border-color: var(--border-strong);
+}
+.ps-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ps-btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.ps-btn--primary:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+.ps-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+}
+.ps-btn--danger {
+  color: var(--danger);
+}
+.ps-btn--icon {
+  width: 32px;
+  padding: 0;
+}
+.ps-btn[aria-pressed='true'] {
+  background: var(--accent-2);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.ps-input,
+.ps-select {
+  height: 30px;
+  min-width: 0;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--panel-2);
+}
+.ps-input:focus,
+.ps-select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+textarea.ps-input {
+  height: auto;
+  padding: var(--space-2);
+  resize: vertical;
+}
+
+.ps-label {
+  font-size: var(--fs-s);
+  color: var(--text-2);
+}
+
+.ps-section {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.ps-section__title {
+  font-size: var(--fs-s);
+  font-weight: 600;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 var(--space-3);
+}
+
+.ps-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ps-row + .ps-row {
+  margin-top: var(--space-2);
+}
+
+.ps-kbd {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 1px 5px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--text-2);
+  background: var(--panel-2);
+}
+
+.ps-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,11 @@
+{
+  "shortcutGroups": {
+    "general": "Загальні",
+    "tools": "Інструменти",
+    "edit": "Редагування",
+    "view": "Вигляд",
+    "layers": "Шари",
+    "file": "Файл"
+  },
+  "shortcuts": { "closeDialog": "Закрити вікно" }
+}
