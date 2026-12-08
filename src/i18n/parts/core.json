@@ -7,5 +7,30 @@
     "layers": "Шари",
     "file": "Файл"
   },
-  "shortcuts": { "closeDialog": "Закрити вікно" }
+  "shortcuts": {
+    "closeDialog": "Закрити вікно"
+  },
+  "names": {
+    "artboard": "Полотно {n}",
+    "image": "Фото",
+    "photoN": "Фото {n}",
+    "text": "Текст",
+    "group": "Група",
+    "mask": "Маска",
+    "copyOf": "{name} (копія)",
+    "effect": {
+      "blur": "Розмиття",
+      "pixelate": "Пікселізація",
+      "redact": "Приховано"
+    },
+    "shape": {
+      "rect": "Прямокутник",
+      "ellipse": "Еліпс",
+      "line": "Лінія",
+      "arrow": "Стрілка",
+      "path": "Малюнок",
+      "highlighter": "Маркер",
+      "badge": "Номер"
+    }
+  }
 }

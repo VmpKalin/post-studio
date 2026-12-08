@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 /**
  * Turn a layout candidate into normal, editable image layers on an artboard.
  */
@@ -48,7 +49,7 @@ export function applyCollage(
   const ids: Id[] = [];
   candidate.cells.forEach((cell, i) => {
     const p = photos[cell.photo]!;
-    const layer: ImageLayer = createImageLayer(artboardId, p.assetId, cell.rect, `Photo ${cell.photo + 1}`);
+    const layer: ImageLayer = createImageLayer(artboardId, p.assetId, cell.rect, t('names.photoN', { n: cell.photo + 1 }));
     layer.role = COLLAGE_ROLE;
     layer.crop = polaroid
       ? { x: 0, y: 0, width: 1, height: 1 }

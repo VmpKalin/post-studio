@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 /** The frame command recipe. Pure over an Immer draft so it is one undoable step and testable. */
 import type { Draft } from 'immer';
 import { createTextLayer, getArtboard } from '@/core/doc';
@@ -83,7 +84,11 @@ export function applyFrame(
       if (l.artboardId === artboardId && l.role === FRAME_ROLES.image && l.id !== main.id) delete l.role;
     const img = d.layers[main.id] as Draft<ImageLayer>;
     img.role = FRAME_ROLES.image;
-    if (layout.image) Object.assign(img.transform, layout.image, { rotation: 0 });
+    if (layout.image) {
+      const old = { ...img.transform };
+      Object.assign(img.transform, layout.image, { rotation: 0 });
+      carryAnnotations(d, artboardId, main.id, old, img.transform);
+    }
     img.cornerRadius = Math.round((Math.max(0, s.radius) / 100) * unit);
     img.shadow = frameShadow(s.shadowStrength, unit, s.shadow);
   }
@@ -98,7 +103,7 @@ export function applyFrame(
   };
   upsertText(d, artboardId, FRAME_ROLES.title, s.title, layout.title, {
     ...common,
-    name: 'Title',
+    name: t('frame.layerNames.title'),
     fontSize: layout.title?.fontSize ?? 60,
     fontWeight: 800,
     align: s.align,
@@ -107,7 +112,7 @@ export function applyFrame(
   });
   upsertText(d, artboardId, FRAME_ROLES.subtitle, s.subtitle, layout.subtitle, {
     ...common,
-    name: 'Subtitle',
+    name: t('frame.layerNames.subtitle'),
     fontSize: layout.subtitle?.fontSize ?? 36,
     fontWeight: 500,
     align: s.align,
@@ -116,7 +121,7 @@ export function applyFrame(
   });
   upsertText(d, artboardId, FRAME_ROLES.handle, s.showHandle ? handleText : '', layout.handle, {
     ...common,
-    name: 'Handle',
+    name: t('frame.layerNames.handle'),
     fontSize: layout.handle?.fontSize ?? 28,
     fontWeight: 600,
     align: layout.handle?.align ?? 'right',
@@ -144,4 +149,41 @@ export function hasFrame(doc: PostDocument, artboardId: Id): boolean {
   return Object.values(doc.layers).some(
     (l) => l.artboardId === artboardId && typeof l.role === 'string' && l.role.startsWith('frame-'),
   );
+}
+
+/**
+ * Move annotations that sit on the main image (arrows, blur boxes, badges, stickers...) together with it,
+ * so a redaction or an arrow keeps pointing at the same spot after the frame refits the photo.
+ */
+function carryAnnotations(
+  d: D,
+  artboardId: Id,
+  imageId: Id,
+  from: { x: number; y: number; width: number; height: number },
+  to: { x: number; y: number; width: number; height: number },
+): void {
+  if (from.width <= 0 || from.height <= 0) return;
+  const sx = to.width / from.width;
+  const sy = to.height / from.height;
+  if (sx === 1 && sy === 1 && from.x === to.x && from.y === to.y) return;
+  const k = Math.sqrt(sx * sy);
+  const frameRoles = new Set<string>(Object.values(FRAME_ROLES));
+  for (const l of Object.values(d.layers)) {
+    if (l.artboardId !== artboardId || l.id === imageId || l.type === 'group') continue;
+    if (l.role && frameRoles.has(l.role)) continue;
+    const t = l.transform;
+    const cx = t.x + t.width / 2;
+    const cy = t.y + t.height / 2;
+    if (cx < from.x || cx > from.x + from.width || cy < from.y || cy > from.y + from.height) continue;
+    t.x = to.x + (t.x - from.x) * sx;
+    t.y = to.y + (t.y - from.y) * sy;
+    t.width *= sx;
+    t.height *= sy;
+    if (l.type === 'text') l.fontSize *= k;
+    if (l.type === 'shape' || l.type === 'sticker') {
+      if ('stroke' in l && l.stroke) l.stroke.width *= k;
+      if (l.type === 'sticker') l.strokeWidth *= k;
+    }
+    if (l.type === 'effect' && l.kind !== 'redact') l.amount *= k;
+  }
 }

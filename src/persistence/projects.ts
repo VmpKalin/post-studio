@@ -37,7 +37,7 @@ export interface ProjectSummary {
 /** Display name: the default English placeholder shows as the localized "untitled". */
 export function displayName(name: string): string {
   const n = name.trim();
-  return !n || n === 'Untitled' ? t('app.untitled') : n;
+  return !n || n === 'Untitled' || n === t('app.untitled') ? t('app.untitled') : n;
 }
 
 export async function listProjects(): Promise<ProjectSummary[]> {

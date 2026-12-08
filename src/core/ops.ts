@@ -3,6 +3,7 @@
  * Use them inside `store.apply(label, (d) => ...)` so every change becomes an undoable command.
  */
 import type { Draft } from 'immer';
+import { t } from '@/i18n';
 import { newId } from './ids';
 import {
   createArtboard,
@@ -312,7 +313,7 @@ export function duplicateArtboard(
 ): Id | null {
   const ab = getArtboard(d as PostDocument, id);
   if (!ab) return null;
-  const nb = createArtboard(opts.formatId ?? ab.formatId, `${ab.name} copy`, {
+  const nb = createArtboard(opts.formatId ?? ab.formatId, t('names.copyOf', { name: ab.name }), {
     width: opts.width ?? ab.width,
     height: opts.height ?? ab.height,
   });

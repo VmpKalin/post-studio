@@ -74,7 +74,7 @@ export function commitTextEdit(): void {
       return;
     }
     if (text === cur.text) return;
-    const autoName = cur.name === cur.text.trim().slice(0, 24) || cur.name === 'Text';
+    const autoName = cur.name === cur.text.trim().slice(0, 24) || cur.name === t('names.text');
     const next = { ...cur, text };
     s.apply(t('editor.history.editText'), (d) => {
       updateLayer<TextLayer>(d, cur.id, autoName ? { text, name: text.trim().slice(0, 24) } : { text });

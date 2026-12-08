@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { newId } from './ids';
 import { DEFAULT_FONT_ID } from './fonts';
 import { DEFAULT_FORMAT_ID, getFormat } from './formats';
@@ -36,7 +37,7 @@ export const NO_STROKE: Stroke = { enabled: false, color: '#000000', width: 2 };
 
 export function createArtboard(
   formatId = DEFAULT_FORMAT_ID,
-  name = 'Artboard 1',
+  name = t('names.artboard', { n: 1 }),
   size?: { width: number; height: number },
 ): Artboard {
   const f = getFormat(formatId);
@@ -58,11 +59,11 @@ export function createDocument(
   return {
     id: newId('doc'),
     version: 1,
-    name: opts.name ?? 'Untitled',
+    name: opts.name ?? t('app.untitled'),
     createdAt: now,
     updatedAt: now,
     settings: { handle: opts.handle ?? DEFAULT_HANDLE },
-    artboards: [createArtboard(opts.formatId ?? DEFAULT_FORMAT_ID, 'Artboard 1')],
+    artboards: [createArtboard(opts.formatId ?? DEFAULT_FORMAT_ID, t('names.artboard', { n: 1 }))],
     layers: {},
     assets: {},
   };
@@ -94,7 +95,7 @@ function base<T extends Layer['type']>(
   };
 }
 
-export function createImageLayer(artboardId: Id, assetId: Id, rect: Rect, name = 'Image'): ImageLayer {
+export function createImageLayer(artboardId: Id, assetId: Id, rect: Rect, name = t('names.image')): ImageLayer {
   return {
     ...base('image', artboardId, rect, name),
     assetId,
@@ -114,7 +115,7 @@ export function createShapeLayer(
 ): ShapeLayer {
   const isLine = kind === 'line' || kind === 'arrow' || kind === 'path' || kind === 'highlighter';
   return {
-    ...base('shape', artboardId, rect, kind[0]!.toUpperCase() + kind.slice(1)),
+    ...base('shape', artboardId, rect, t(`names.shape.${kind}`)),
     kind,
     fill: isLine ? { type: 'none' } : { type: 'none' },
     stroke: { enabled: true, color: '#ef4444', width: kind === 'highlighter' ? 28 : 6 },
@@ -136,7 +137,7 @@ export function createTextLayer(
   patch: Partial<TextLayer> = {},
 ): TextLayer {
   return {
-    ...base('text', artboardId, rect, text.slice(0, 24) || 'Text'),
+    ...base('text', artboardId, rect, text.slice(0, 24) || t('names.text')),
     text,
     fontFamily: DEFAULT_FONT_ID,
     fontSize: 64,
@@ -166,7 +167,7 @@ export function createStickerLayer(artboardId: Id, iconId: string, rect: Rect): 
   };
 }
 
-export function createGroupLayer(artboardId: Id, children: Id[], rect: Rect, name = 'Group'): GroupLayer {
+export function createGroupLayer(artboardId: Id, children: Id[], rect: Rect, name = t('names.group')): GroupLayer {
   return { ...base('group', artboardId, rect, name), children };
 }
 
@@ -176,7 +177,7 @@ export function createEffectLayer(artboardId: Id, kind: EffectLayer['kind'], rec
       'effect',
       artboardId,
       rect,
-      kind === 'blur' ? 'Blur' : kind === 'pixelate' ? 'Pixelate' : 'Redact',
+      t(`names.effect.${kind}`),
     ),
     kind,
     amount: kind === 'blur' ? 16 : 14,
@@ -187,7 +188,7 @@ export function createEffectLayer(artboardId: Id, kind: EffectLayer['kind'], rec
 }
 
 export function createMaskLayer(artboardId: Id, shape: MaskLayer['shape'], rect: Rect): MaskLayer {
-  return { ...base('mask', artboardId, rect, 'Mask'), shape, cornerRadius: 0, points: [], invert: false };
+  return { ...base('mask', artboardId, rect, t('names.mask')), shape, cornerRadius: 0, points: [], invert: false };
 }
 
 /* ---------- Tree helpers (pure, work on drafts too) ---------- */
