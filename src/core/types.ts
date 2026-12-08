@@ -93,6 +93,66 @@ export interface LayerBase {
   linkId?: Id;
   /** Semantic role used by generators (frame, collage, templates) to find and regenerate layers. */
   role?: string;
+  /** Template slot: "new from template" asks only for the content of slotted layers (Phase 6). */
+  slot?: TemplateSlot;
+  /** Keyframe animation (Phase 5). Absent = static. */
+  anim?: LayerAnimation;
+}
+
+/* ---------- Templates (Phase 6) ---------- */
+
+export interface TemplateSlot {
+  kind: 'text' | 'photo';
+  /** Stable key inside a template, e.g. "title", "photo1". */
+  key: string;
+  /** Prompt shown when filling the template; plain text, already localized at save time. */
+  label?: string;
+}
+
+/* ---------- Animation (Phase 5) ---------- */
+
+export type Easing = 'linear' | 'easeIn' | 'easeOut' | 'easeInOut' | 'backOut' | 'bounceOut';
+
+/**
+ * Animated values are relative to the static layer: dx / dy offset in artboard px, scale and opacity multiply,
+ * rotation adds degrees. reveal (0..1) shows a fraction of text characters / words / counter value,
+ * sweep (0..1) grows a highlight or wipe. Missing props hold the previous keyframe value (default: identity).
+ */
+export interface Keyframe {
+  /** Milliseconds from the artboard timeline start. */
+  t: number;
+  dx?: number;
+  dy?: number;
+  scale?: number;
+  rotation?: number;
+  opacity?: number;
+  reveal?: number;
+  sweep?: number;
+  /** Easing of the segment that ends at this keyframe. */
+  easing?: Easing;
+}
+
+export interface LayerAnimation {
+  keyframes: Keyframe[];
+  /** Preset that generated the keyframes, kept so the UI can show and re-tune it. */
+  preset?: { id: string; params?: Record<string, number | string | boolean> };
+}
+
+export interface AudioTrack {
+  /** Asset with an audio/* mime (width = height = 0). */
+  assetId: Id;
+  volume: number; // 0..1
+  fadeIn: number; // ms
+  fadeOut: number; // ms
+  offset: number; // ms into the audio file where playback starts
+}
+
+export interface Timeline {
+  /** Total duration in ms. */
+  duration: number;
+  fps: number;
+  loop: boolean;
+  audio?: AudioTrack;
 }
 
 export interface ImageAdjustments {
@@ -117,6 +177,8 @@ export interface ImageLayer extends LayerBase {
   /** Visible part of the source image, normalized 0..1 in source pixel space. Drawn stretched into transform box. */
   crop: Rect;
   adjustments: ImageAdjustments;
+  /** Asset before a destructive-looking but reversible op (background removal, upscale); restore by swapping back. */
+  originalAssetId?: Id;
   cornerRadius: number;
   shadow: Shadow;
   stroke: Stroke;
@@ -167,6 +229,16 @@ export interface TextLayer extends LayerBase {
   shadow: Shadow;
   /** Shrink font size so the text fits the box. */
   autoFit: boolean;
+  /** Optional color runs over `text` (code syntax highlighting). Offsets are UTF-16 indices, end exclusive. */
+  spans?: TextSpan[];
+}
+
+export interface TextSpan {
+  start: number;
+  end: number;
+  color: Color;
+  fontWeight?: number;
+  italic?: boolean;
 }
 
 export interface StickerLayer extends LayerBase {
@@ -221,6 +293,10 @@ export interface Artboard {
   background: Fill;
   /** Bottom -> top. */
   children: Id[];
+  /** Animation timeline (Phase 5). Absent = still image. */
+  timeline?: Timeline;
+  /** Accessibility description of the exported image (Phase 4 alt text). */
+  altText?: string;
 }
 
 export interface AssetMeta {
@@ -246,4 +322,13 @@ export interface PostDocument {
   artboards: Artboard[];
   layers: Record<Id, Layer>;
   assets: Record<Id, AssetMeta>;
+  /** Post text that goes with the visuals (Phase 4 caption assistant). */
+  caption?: PostCaption;
+}
+
+export interface PostCaption {
+  platform: 'linkedin' | 'telegram' | 'instagram' | 'youtube' | 'threads';
+  language: 'uk' | 'en';
+  text: string;
+  hashtags: string[];
 }

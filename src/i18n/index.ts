@@ -10,7 +10,32 @@ type Dict = { [k: string]: string | Dict };
 
 const loaders = import.meta.glob<{ default: Dict }>(['./locales/*.json', '!./locales/uk.json']);
 
-const dicts: Record<string, Dict> = { uk: uk as Dict };
+/**
+ * Parallel module work: a module may keep its strings in ./parts/<module>.json (Ukrainian) and
+ * ./parts/<module>.<lang>.json (other languages). They are deep-merged here and folded into the
+ * locale files at integration time.
+ */
+const parts = import.meta.glob<{ default: Dict }>('./parts/*.json', { eager: true });
+
+function deepMerge(a: Dict, b: Dict): Dict {
+  const out: Dict = { ...a };
+  for (const [k, v] of Object.entries(b)) {
+    const cur = out[k];
+    out[k] = typeof v === 'object' && typeof cur === 'object' ? deepMerge(cur, v) : v;
+  }
+  return out;
+}
+
+function partsFor(language: string): Dict[] {
+  return Object.entries(parts)
+    .filter(([path]) => {
+      const m = /\/[^/.]+(?:\.([a-z]{2}))?\.json$/.exec(path);
+      return (m?.[1] ?? 'uk') === language;
+    })
+    .map(([, mod]) => mod.default);
+}
+
+const dicts: Record<string, Dict> = { uk: partsFor('uk').reduce(deepMerge, uk as Dict) };
 let lang = 'uk';
 const listeners = new Set<() => void>();
 
@@ -24,7 +49,7 @@ export async function setLanguage(next: string): Promise<void> {
   if (!dicts[next]) {
     const loader = loaders[`./locales/${next}.json`];
     if (!loader) return;
-    dicts[next] = (await loader()).default;
+    dicts[next] = partsFor(next).reduce(deepMerge, (await loader()).default);
   }
   lang = next;
   try {

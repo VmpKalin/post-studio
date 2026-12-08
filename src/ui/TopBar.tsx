@@ -8,6 +8,7 @@ import { registerUiShortcuts } from './shortcuts';
 import { FormatPicker } from './topbar/FormatPicker';
 import { AddSizeMenu } from './topbar/AddSizeMenu';
 import { OverflowMenu } from './topbar/OverflowMenu';
+import { SmartMenu } from './topbar/SmartMenu';
 import './TopBar.css';
 
 registerUiShortcuts();
@@ -103,6 +104,7 @@ export function TopBar() {
       </div>
       <div className="ps-ui-top__spacer" />
       <UndoRedo />
+      <SmartMenu />
       <Tooltip label={t('app.projects')}>
         <button
           type="button"

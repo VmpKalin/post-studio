@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { Link, Lock } from 'lucide-react';
+import { listFeatures } from '@/plugins/registry';
 import { useShallow } from 'zustand/react/shallow';
 import { selectedLayers, useEditor } from '@/core/store';
 import type { Layer } from '@/core/types';
@@ -62,6 +64,28 @@ export function PropertiesPanel() {
       </div>
       <CommonProps layers={layers} />
       {single && <TypeProps layer={single} />}
+      {single && <LayerFeatures layer={single} />}
+    </>
+  );
+}
+
+/** Smart features registered for the selected layer type ('image' / 'text' placement). */
+function LayerFeatures({ layer }: { layer: Layer }) {
+  if (layer.type !== 'image' && layer.type !== 'text') return null;
+  const features = listFeatures().filter(
+    (f) =>
+      f.placement === layer.type && f.Panel && (f.isAvailable?.({ get: useEditor.getState }) ?? true),
+  );
+  return (
+    <>
+      {features.map((f) => {
+        const Panel = f.Panel!;
+        return (
+          <Suspense key={f.id} fallback={null}>
+            <Panel />
+          </Suspense>
+        );
+      })}
     </>
   );
 }

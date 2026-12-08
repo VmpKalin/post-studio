@@ -14,7 +14,8 @@ export interface Viewport {
   panY: number;
 }
 
-export type DialogId = null | 'export' | 'projects' | 'shortcuts' | 'settings' | 'newArtboard';
+/** Built-in dialogs plus any id registered with registerDialog. */
+export type DialogId = null | 'export' | 'projects' | 'shortcuts' | 'settings' | 'newArtboard' | (string & {});
 
 export interface UiState {
   theme: Theme;
@@ -27,6 +28,8 @@ export interface UiState {
   /** Layer id currently being cropped / text-edited, if any. */
   editingLayerId: Id | null;
   toast: { id: number; kind: 'info' | 'error' | 'success'; text: string } | null;
+  /** Animation preview: when set, the canvas draws the active artboard at this time (ms). Null = static edit view. */
+  previewTime: number | null;
 }
 
 export interface EditorState {
@@ -96,6 +99,7 @@ export const useEditor = create<EditorStore>()((set, get) => ({
     toolOptions: {},
     editingLayerId: null,
     toast: null,
+    previewTime: null,
   },
 
   apply(label, recipe, opts) {

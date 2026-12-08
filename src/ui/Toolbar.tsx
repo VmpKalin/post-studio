@@ -13,7 +13,7 @@ const GROUP_ORDER: EditorTool['group'][] = ['select', 'draw', 'annotate', 'redac
 
 function useToolGroups(): EditorTool[][] {
   return useMemo(() => {
-    const tools = listTools();
+    const tools = listTools().filter((x) => !x.hidden);
     return GROUP_ORDER.map((g) => tools.filter((x) => x.group === g)).filter((g) => g.length > 0);
   }, []);
 }

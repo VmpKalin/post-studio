@@ -780,6 +780,23 @@
       "distribute": "Distribute",
       "renameLayer": "Rename layer",
       "reorder": "Layer order"
+    },
+    "smartMenu": {
+      "label": "Smart actions",
+      "sections": {
+        "create": "Create",
+        "smart": "Smart tools",
+        "ai": "AI",
+        "motion": "Animation"
+      }
+    }
+  },
+  "ml": {
+    "consent": {
+      "title": "Download model: {name}?",
+      "body": "The model (about {size}) downloads once from a public CDN and stays in this browser for offline use. Your photos are not sent anywhere: processing happens on this device.",
+      "download": "Download ({size})",
+      "cancel": "Not now"
     }
   }
 }

@@ -57,6 +57,8 @@ export interface EditorTool {
   Overlay?: ComponentType<{ ctx: ToolContext; zoom: number }>;
   /** Options shown in the properties panel when nothing is selected and this tool is active. */
   OptionsPanel?: ComponentType;
+  /** Not shown in the tool rail (modal helper tools activated by a feature, e.g. the redaction assistant). */
+  hidden?: boolean;
 }
 
 /* ---------- Smart features (one-shot actions, panels) ---------- */
@@ -69,7 +71,11 @@ export interface SmartFeature {
   id: string;
   labelKey: string;
   icon?: LucideIcon;
-  /** Where the feature shows up. */
+  /**
+   * Where the feature shows up: 'artboard' = properties sidebar when nothing is selected;
+   * 'image' / 'text' = properties sidebar when exactly one layer of that type is selected;
+   * 'global' = no panel (use registerMenuItem / registerDialog / shortcuts).
+   */
   placement: 'artboard' | 'image' | 'text' | 'global';
   /** Approx. download size in bytes of lazy models, shown before first use. */
   downloadBytes?: number;
@@ -130,12 +136,45 @@ export interface TemplateDef {
   build(input: { doc: PostDocument; artboardId: Id }): void;
 }
 
+/* ---------- UI extension points ---------- */
+
+/** A modal dialog opened with `useEditor.getState().setUi({ dialog: id })`. Render it with the shared Modal. */
+export interface DialogDef {
+  id: string;
+  Component: ComponentType;
+}
+
+/** An entry in the top bar "more" menu. */
+export interface MenuItemDef {
+  id: string;
+  labelKey: string;
+  icon?: LucideIcon;
+  /** Shortcut shown next to the label (the shortcut itself is registered with registerShortcut). */
+  keys?: string;
+  /** Menu section; items are grouped by section in registration order. */
+  section: 'smart' | 'ai' | 'create' | 'motion';
+  run(): void;
+}
+
+/** A panel docked above the artboard strip (e.g. the animation timeline). Return null to hide. */
+export interface BottomPanelDef {
+  id: string;
+  Component: ComponentType;
+}
+
+/** Runs on every new document (first launch and "new project"): brand kit defaults and the like. */
+export type DocInitializer = (doc: PostDocument) => PostDocument;
+
 /* ---------- Registry ---------- */
 
 const tools = new Map<string, EditorTool>();
 const features = new Map<string, SmartFeature>();
 const layouts = new Map<string, LayoutGenerator>();
 const templates = new Map<string, TemplateDef>();
+const dialogs = new Map<string, DialogDef>();
+const menuItems = new Map<string, MenuItemDef>();
+const bottomPanels = new Map<string, BottomPanelDef>();
+const docInitializers: DocInitializer[] = [];
 
 export function registerTool(t: EditorTool): void {
   tools.set(t.id, t);
@@ -157,3 +196,23 @@ export const listFeatures = () => [...features.values()];
 export const listLayoutGenerators = () => [...layouts.values()];
 export const getLayoutGenerator = (id: string) => layouts.get(id);
 export const listTemplates = () => [...templates.values()];
+
+export function registerDialog(d: DialogDef): void {
+  dialogs.set(d.id, d);
+}
+export function registerMenuItem(m: MenuItemDef): void {
+  menuItems.set(m.id, m);
+}
+export function registerBottomPanel(p: BottomPanelDef): void {
+  bottomPanels.set(p.id, p);
+}
+export function registerDocInitializer(fn: DocInitializer): void {
+  docInitializers.push(fn);
+}
+export const getDialog = (id: string) => dialogs.get(id);
+export const listMenuItems = () => [...menuItems.values()];
+export const listBottomPanels = () => [...bottomPanels.values()];
+/** Apply all registered initializers to a fresh document. */
+export function initializeDocument(doc: PostDocument): PostDocument {
+  return docInitializers.reduce((d, fn) => fn(d), doc);
+}

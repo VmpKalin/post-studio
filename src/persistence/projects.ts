@@ -1,3 +1,4 @@
+import { initializeDocument } from '@/plugins/registry';
 /**
  * Project operations for the projects dialog: list, open, create, rename, duplicate, delete,
  * export / import `.poststudio` files.
@@ -74,7 +75,7 @@ export async function createProject(): Promise<void> {
     formatId: getFormat(formatId) ? formatId : undefined,
     handle: useEditor.getState().doc.settings.handle,
   });
-  await startNewDocument(doc);
+  await startNewDocument(initializeDocument(doc));
   useEditor.getState().setTool('select');
 }
 

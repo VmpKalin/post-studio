@@ -1,3 +1,4 @@
+import { initializeDocument } from '@/plugins/registry';
 /**
  * Project session: open the last project (or keep the fresh one) on start, autosave on change,
  * thumbnails, asset storage, project switching.
@@ -245,6 +246,13 @@ function onStoreChange(s: EditorState, prev: EditorState) {
 
 /* ---------- Init ---------- */
 
+/** First launch: run doc initializers (brand kit) on the empty startup document. */
+function applyInitializersToFreshDoc(): void {
+  const s = useEditor.getState();
+  const next = initializeDocument(s.doc);
+  if (next !== s.doc) s.load(next);
+}
+
 export async function initPersistence(): Promise<void> {
   if (initialized) return;
   initialized = true;
@@ -260,11 +268,13 @@ export async function initPersistence(): Promise<void> {
     }
   }
   if (!storageOk) {
+    applyInitializersToFreshDoc();
     useEditor.getState().toast(t('io.errors.storageUnavailable'), 'error');
   } else {
     try {
       const latest = await repo.readLatestProject();
       if (latest) await loadRecord(latest.id);
+      else applyInitializersToFreshDoc();
     } catch (err) {
       console.warn('[persistence] could not open the last project', err);
     }
